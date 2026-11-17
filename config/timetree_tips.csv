@@ -1,0 +1,25 @@
+key,tip_name,note
+arabidopsis,Arabidopsis_thaliana,
+tomato,Solanum_lycopersicum_subsp._lycopersicum,TimeTree lists two Solanum lycopersicum tips; they split 0.04 Mya apart
+soybean,Glycine_max,
+rice,Oryza_sativa_Japonica_Group,two Oryza sativa groups at 0 Mya
+maize,Zea_mays_subsp._mays,
+moss,Physcomitrium_patens,
+marchantia,Marchantia_polymorpha_subsp._polymorpha,three subspecies tips at 0 Mya
+chlamydomonas,Chlamydomonas_reinhardtii,
+mouse,Mus_musculus_domesticus,nine Mus musculus tips; all split under 1 Mya
+cow,Bos_taurus,
+chicken,Gallus_gallus,
+xenopus,Xenopus_tropicalis,
+zebrafish,Danio_rerio,
+ciona,Ciona_intestinalis,
+urchin,Strongylocentrotus_purpuratus,marked with an asterisk in the TimeTree figure; meaning to check in its legend
+drosophila,Drosophila_melanogaster,
+honeybee,Apis_mellifera_mellifera,thirteen Apis mellifera subspecies tips
+celegans,Caenorhabditis_elegans,
+nematostella,Nematostella_vectensis,marked with an asterisk in the TimeTree figure; meaning to check in its legend
+sponge,Amphimedon_queenslandica,
+human,Homo_sapiens_subsp._sapiens,
+yeast,Saccharomyces_cerevisiae,
+pombe,Schizosaccharomyces_pombe,
+neurospora,Neurospora_crassa,
