@@ -1,0 +1,201 @@
+INFO Homo sapiens / gene CYCS: candidates ['1732746232']
+INFO   NM_018947.6 accepted (cytochrome c | gene CYCS | 105 aa)
+INFO Homo sapiens / title: candidates ['1732746232']
+INFO Arabidopsis thaliana / gene CYTC-1: candidates ['186478766', '186478765']
+INFO   NM_001123861.1 accepted (CYTOCHROME C-1 | gene CYTC-1 | 102 aa)
+INFO   NM_102130.4 accepted (CYTOCHROME C-1 | gene CYTC-1 | 114 aa)
+INFO Arabidopsis thaliana / gene CYTC-2: candidates ['1063721497']
+INFO   NM_117072.4 accepted (cytochrome c-2 | gene CYTC-2 | 112 aa)
+INFO Arabidopsis thaliana / gene CYCS: candidates []
+INFO Arabidopsis thaliana / title: candidates ['1063727412', '1063727411', '1063727410', '145358875']
+INFO   NM_001342457.1 rejected: unexpected product: 'cytochrome c oxidase-like protein'; protein length out of range (174 aa)
+INFO   NM_001085041.2 rejected: unexpected product: 'cytochrome c oxidase-like protein'
+INFO   NM_119944.4 rejected: unexpected product: 'cytochrome c oxidase-like protein'
+INFO   NM_123872.3 rejected: protein length out of range (175 aa)
+WARNING arabidopsis: 2 genes pass QC; kept CYTC-2 (NM_117072.4). Others: CYTC-1:NM_102130.4:0.64. CHECK ORTHOLOGY.
+INFO Solanum lycopersicum / gene CYCS: candidates []
+INFO Solanum lycopersicum / title: candidates ['2839170341', '2839161258', '2839159147', '2839157778']
+INFO   XM_004250662.5 accepted (cytochrome c | gene LOC101264887 | 112 aa)
+INFO   XM_069292788.1 rejected: protein length out of range (250 aa)
+INFO   XM_004230382.5 accepted (cytochrome c | gene LOC101261271 | 112 aa)
+INFO   XM_004229676.5 rejected: unexpected product: 'cytochrome c oxidase-assembly factor COX23, mitochondrial'; protein length out of range (72 aa)
+WARNING tomato: 2 genes pass QC; kept LOC101264887 (XM_004250662.5). Others: LOC101261271:XM_004230382.5:0.66. CHECK ORTHOLOGY.
+INFO Glycine max / gene CYCS: candidates []
+INFO Glycine max / title: candidates ['2027478207', '1518764115']
+INFO   XM_003532183.5 rejected: unexpected product: 'cytochrome c oxidase-assembly factor COX23, mitochondrial'; protein length out of range (71 aa)
+INFO   NM_001254026.2 accepted (cytochrome c | gene LOC100817799 | 112 aa)
+INFO Oryza sativa / gene CYCS: candidates []
+INFO Oryza sativa / title: candidates ['2756259604', '2756242704', '2756230049']
+INFO   XM_015779779.3 accepted (cytochrome c | gene LOC107278135 | 112 aa)
+INFO   XM_066306532.1 rejected: protein length out of range (240 aa)
+INFO   XM_015765793.3 accepted (cytochrome c | gene LOC4324880 | 111 aa)
+WARNING rice: 2 genes pass QC; kept LOC107278135 (XM_015779779.3). Others: LOC4324880:XM_015765793.3:0.56. CHECK ORTHOLOGY.
+INFO Zea mays / gene CYCS: candidates []
+INFO Zea mays / title: candidates ['1897969888', '1897948513', '1897948312', '1897948236', '1897948227', '1897948196', '1897947195', '1897946727', '1897946503', '1897946332', '1897946315', '1162451340', '293335854']
+INFO   XM_008676504.3 accepted (cytochrome c | gene LOC100277932 | 112 aa)
+INFO   XM_035963999.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963970.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963948.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963945.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963936.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963737.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963709.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963680.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963651.1 rejected: protein length out of range (621 aa)
+INFO   XM_035963643.1 rejected: protein length out of range (621 aa)
+INFO   XM_008665543.2 accepted (cytochrome c | gene LOC103642229 | 112 aa)
+INFO   NM_001176557.1 accepted (cytochrome c | gene LOC100383938 | 112 aa)
+WARNING maize: 3 genes pass QC; kept LOC100383938 (NM_001176557.1). Others: LOC100277932:XM_008676504.3:0.67;LOC103642229:XM_008665543.2:0.64. CHECK ORTHOLOGY.
+INFO Physcomitrium patens / gene CYCS: candidates []
+INFO Physcomitrium patens / title: candidates ['3423199269', '3423199268', '3423198772', '3423198768', '3423181835', '3423120420']
+INFO   XM_090246242.1 rejected: unexpected product: 'uncharacterized protein LOC112274849 isoform X2'
+INFO   XM_024504659.3 accepted (cytochrome c isoform X1 | gene LOC112274849 | 113 aa)
+INFO   XM_090246213.1 rejected: unexpected product: 'uncharacterized protein LOC112274827 isoform X2'
+INFO   XM_024504617.3 rejected: unexpected product: 'cytochrome c oxidase-assembly factor COX23, mitochondrial isoform X1'; protein length out of range (70 aa)
+INFO   XM_024547808.3 accepted (cytochrome c | gene LOC112295825 | 113 aa)
+INFO   XM_024523905.3 accepted (cytochrome c | gene LOC112284250 | 113 aa)
+WARNING moss: 3 genes pass QC; kept LOC112295825 (XM_024547808.3). Others: LOC112284250:XM_024523905.3:0.64;LOC112274849:XM_024504659.3:0.62. CHECK ORTHOLOGY.
+INFO Marchantia polymorpha / gene CYCS: candidates []
+INFO Marchantia polymorpha / title: candidates []
+ERROR No valid sequence found for Marchantia polymorpha
+INFO Chlamydomonas reinhardtii / gene CYCS: candidates []
+INFO Chlamydomonas reinhardtii / title: candidates []
+ERROR No valid sequence found for Chlamydomonas reinhardtii
+INFO Mus musculus / gene Cycs: candidates ['1393169871']
+INFO   NM_007808.5 accepted (cytochrome c, somatic | gene Cycs | 105 aa)
+INFO Mus musculus / gene Cyct: candidates ['669250890', '755498629']
+INFO   NM_009989.3 accepted (cytochrome c, testis-specific | gene Cyct | 105 aa)
+INFO   XM_011239273.1 accepted (cytochrome c, testis-specific isoform X1 | gene Cyct | 105 aa)
+INFO Mus musculus / title: candidates ['92373414', '1393169871', '669250890', '755498629']
+INFO   NM_025899.2 rejected: unexpected product: 'cytochrome b-c1 complex subunit 2, mitochondrial precursor'; protein length out of range (453 aa)
+WARNING mouse: 2 genes pass QC; kept Cycs (NM_007808.5). Others: Cyct:NM_009989.3:0.83. CHECK ORTHOLOGY.
+INFO Bos taurus / gene CYCS: candidates ['402692464', '2587680032', '2587680030']
+INFO   NM_001046061.2 accepted (cytochrome c | gene CYCS | 105 aa)
+INFO   XM_059885515.1 accepted (cytochrome c isoform X1 | gene CYCS | 105 aa)
+INFO   XM_059885514.1 accepted (cytochrome c isoform X1 | gene CYCS | 105 aa)
+INFO Bos taurus / title: candidates ['402744605', '402692464', '2587680032', '2587680030', '2587655033', '2587627326']
+INFO   NM_001077963.2 accepted (cytochrome c 2 | gene CYCT | 105 aa)
+INFO   XM_059877128.1 accepted (cytochrome c 2 isoform X1 | gene CYCT | 105 aa)
+INFO   XM_010810497.4 accepted (cytochrome c | gene LOC100847700 | 105 aa)
+WARNING cow: 3 genes pass QC; kept CYCS (NM_001046061.2). Others: LOC100847700:XM_010810497.4:0.90;CYCT:NM_001077963.2:0.84. CHECK ORTHOLOGY.
+INFO Gallus gallus / gene CYCS: candidates ['2165115814', '2164644535', '2164644508']
+INFO   NM_001398298.1 accepted (cytochrome c | gene CYCS | 105 aa)
+INFO   NM_001398299.1 accepted (cytochrome c | gene CYCS | 105 aa)
+INFO   NM_001079478.2 accepted (cytochrome c | gene CYCS | 105 aa)
+INFO Gallus gallus / title: candidates ['2165115814', '2164644535', '2164644508']
+INFO Xenopus tropicalis / gene CYCS: candidates ['56118487', '45360504', '1785411326', '1785372142']
+INFO   NM_001008175.1 accepted (cytochrome c, somatic | gene cyct | 105 aa)
+INFO   NM_203564.1 accepted (cytochrome c, testis-specific | gene cycs | 105 aa)
+INFO   XM_031892611.1 accepted (cytochrome c, somatic isoform X1 | gene cyct | 105 aa)
+INFO   XM_012964419.3 accepted (cytochrome c, testis-specific isoform X1 | gene cycs | 105 aa)
+INFO Xenopus tropicalis / title: candidates ['56118487', '45360504', '1785411326', '1785372142']
+WARNING xenopus: 2 genes pass QC; kept cyct (NM_001008175.1). Others: cycs:NM_203564.1:0.84. CHECK ORTHOLOGY.
+INFO Danio rerio / gene cycs: candidates []
+INFO Danio rerio / gene cycsa: candidates []
+INFO Danio rerio / gene cycsb: candidates ['50344789']
+INFO   NM_001002068.1 accepted (cytochrome c | gene cycsb | 104 aa)
+INFO Danio rerio / title: candidates ['50344789']
+INFO Ciona intestinalis / gene CYCS: candidates []
+INFO Ciona intestinalis / title: candidates ['3144952580']
+INFO   XM_002130549.6 accepted (cytochrome c, somatic | gene LOC100184986 | 110 aa)
+INFO Strongylocentrotus purpuratus / gene CYCS: candidates []
+INFO Strongylocentrotus purpuratus / title: candidates ['1752373275', '1752373273', '1752372909']
+INFO   XM_775754.5 accepted (cytochrome c | gene LOC575347 | 122 aa)
+INFO   XM_011674046.2 accepted (cytochrome c, somatic | gene LOC575421 | 118 aa)
+INFO   XM_030990349.1 rejected: protein length out of range (163 aa)
+WARNING urchin: 2 genes pass QC; kept LOC575347 (XM_775754.5). Others: LOC575421:XM_011674046.2:0.68. CHECK ORTHOLOGY.
+INFO Drosophila melanogaster / gene Cyt-c-p: candidates ['665408303', '442628081']
+INFO   NM_001299055.1 accepted (cytochrome c proximal, isoform B | gene Cyt-c-p | 108 aa)
+INFO   NM_057828.4 accepted (cytochrome c proximal, isoform A | gene Cyt-c-p | 108 aa)
+INFO Drosophila melanogaster / gene Cyt-c-d: candidates ['442628079', '442628078']
+INFO   NM_001273580.1 accepted (cytochrome c distal, isoform B | gene Cyt-c-d | 105 aa)
+INFO   NM_057816.5 accepted (cytochrome c distal, isoform A | gene Cyt-c-d | 105 aa)
+INFO Drosophila melanogaster / gene CYCS: candidates []
+INFO Drosophila melanogaster / title: candidates ['665408303', '442628081', '442628079', '442628078']
+WARNING drosophila: 2 genes pass QC; kept Cyt-c-p (NM_001299055.1). Others: Cyt-c-d:NM_001273580.1:0.67. CHECK ORTHOLOGY.
+INFO Apis mellifera / gene CYCS: candidates []
+INFO Apis mellifera / title: candidates ['295842192', '1477722242']
+INFO   NM_001177490.1 accepted (cytochrome c | gene CytC | 108 aa)
+INFO   XM_001120432.4 accepted (cytochrome c, testis-specific-like | gene LOC724543 | 103 aa)
+WARNING honeybee: 2 genes pass QC; kept CytC (NM_001177490.1). Others: LOC724543:XM_001120432.4:0.57. CHECK ORTHOLOGY.
+INFO Caenorhabditis elegans / gene CYCS: candidates []
+INFO Caenorhabditis elegans / title: candidates ['1972295401', '1972266540', '1972230962']
+INFO   NM_073755.5 accepted (putative cytochrome c 2.2 | gene cyc-2.2 | 123 aa)
+INFO   NM_001383085.2 accepted (Cytochrome c 2.1 | gene cyc-2.1 | 111 aa)
+INFO   NM_059806.7 rejected: protein length out of range (285 aa)
+WARNING celegans: 2 genes pass QC; kept cyc-2.1 (NM_001383085.2). Others: cyc-2.2:NM_073755.5:0.57. CHECK ORTHOLOGY.
+INFO Nematostella vectensis / gene CYCS: candidates []
+INFO Nematostella vectensis / title: candidates ['2257892559']
+INFO   XM_001635331.3 accepted (cytochrome c | gene LOC5515240 | 104 aa)
+INFO Amphimedon queenslandica / gene CYCS: candidates []
+INFO Amphimedon queenslandica / title: candidates []
+ERROR No valid sequence found for Amphimedon queenslandica
+INFO Saccharomyces cerevisiae / gene CYC1: candidates ['296146055']
+INFO   NM_001181706.1 accepted (cytochrome c isoform 1 | gene CYC1 | 109 aa)
+INFO Saccharomyces cerevisiae / gene CYC7: candidates ['296143917']
+INFO   NM_001178854.1 accepted (cytochrome c isoform 2 | gene CYC7 | 113 aa)
+INFO Saccharomyces cerevisiae / gene CYCS: candidates []
+INFO Saccharomyces cerevisiae / title: candidates ['398364364', '398364262', '296148830', '296148066', '296146437', '296146055', '296145857', '296145487', '296145372', '296145216', '296143917', '296143868', '296142621']
+INFO   NM_001179998.3 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit 6'; protein length out of range (147 aa)
+INFO   NM_001178839.3 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase catalytic subunit RIP1'; protein length out of range (215 aa)
+INFO   NM_001184288.1 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit 2'; protein length out of range (368 aa)
+INFO   NM_001183484.1 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase catalytic subunit CYT1'; protein length out of range (309 aa)
+INFO   NM_001179856.1 rejected: unexpected product: 'cytochrome-c peroxidase'; protein length out of range (361 aa)
+INFO   NM_001181599.1 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit 8'
+INFO   NM_001179239.1 rejected: protein length out of range (585 aa)
+INFO   NM_001181426.1 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit 10'; protein length out of range (77 aa)
+INFO   NM_001181312.1 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit 9'; protein length out of range (66 aa)
+INFO   NM_001180837.1 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit 7'
+INFO   NM_001178285.1 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit COR1'; protein length out of range (457 aa)
+WARNING yeast: 2 genes pass QC; kept CYC1 (NM_001181706.1). Others: CYC7:NM_001178854.1:0.59. CHECK ORTHOLOGY.
+INFO Schizosaccharomyces pombe / gene CYCS: candidates []
+INFO Schizosaccharomyces pombe / title: candidates ['2745690384', '2745685334', '2745683029', '2745682528']
+INFO   NM_001020141.3 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit Qcr8'
+INFO   NM_001021849.3 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase catalytic subunit Rip1'; protein length out of range (228 aa)
+INFO   NM_001023286.3 accepted (cytochrome c | gene cyc1 | 109 aa)
+INFO   NM_001022787.4 rejected: unexpected product: 'ubiquinol--cytochrome-c reductase subunit 9'; protein length out of range (67 aa)
+INFO Neurospora crassa / gene CYCS: candidates []
+INFO Neurospora crassa / title: candidates ['758999942', '758997619', '758989705', '758988399', '758988397', '758988395', '85074826']
+INFO   XM_954537.2 rejected: unexpected product: 'cytochrome c oxidase-assembly factor cox-23'; protein length out of range (82 aa)
+INFO   XM_011396524.1 rejected: protein length out of range (543 aa)
+INFO   XM_951393.3 accepted (cytochrome c | gene cyc-1 | 108 aa)
+INFO   XM_011394842.1 rejected: unexpected product: 'cytochrome c peroxidase, variant 2'; protein length out of range (358 aa)
+INFO   XM_011394841.1 rejected: unexpected product: 'cytochrome c peroxidase'; protein length out of range (358 aa)
+INFO   XM_011394840.1 rejected: unexpected product: 'cytochrome c peroxidase, variant 1'; protein length out of range (358 aa)
+INFO   XM_960688.1 rejected: unexpected product: 'cytochrome c oxidase-assembly factor cox-16'
+         key         gene      accession record_type  n_aa   gc3  identity_vs_human  n_genes  qc_passed
+       human         CYCS    NM_018947.6          NM   105 0.538              1.000        1       True
+ arabidopsis       CYTC-2    NM_117072.4          NM   112 0.460              0.648        2      False
+      tomato LOC101264887 XM_004250662.5          XM   112 0.372              0.676        2      False
+     soybean LOC100817799 NM_001254026.2          NM   112 0.451              0.657        1       True
+        rice LOC107278135 XM_015779779.3          XM   112 0.885              0.657        2      False
+       maize LOC100383938 NM_001176557.1          NM   112 0.681              0.676        3      False
+        moss LOC112295825 XM_024547808.3          XM   113 0.632              0.657        3      False
+       mouse         Cycs    NM_007808.5          NM   105 0.519              0.914        2      False
+         cow         CYCS NM_001046061.2          NM   105 0.557              0.905        3      False
+     chicken         CYCS NM_001079478.2          NM   105 0.481              0.876        1       True
+     xenopus         cyct NM_001008175.1          NM   105 0.500              0.867        2      False
+   zebrafish        cycsb NM_001002068.1          NM   104 0.562              0.846        1       True
+       ciona LOC100184986 XM_002130549.6          XM   110 0.360              0.695        1       True
+      urchin    LOC575347    XM_775754.5          XM   122 0.634              0.686        2      False
+  drosophila      Cyt-c-p NM_001299055.1          NM   108 0.807              0.771        2      False
+    honeybee         CytC NM_001177490.1          NM   108 0.183              0.733        2      False
+    celegans      cyc-2.1 NM_001383085.2          NM   111 0.661              0.581        2      False
+nematostella   LOC5515240 XM_001635331.3          XM   104 0.467              0.798        1       True
+       yeast         CYC1 NM_001181706.1          NM   109 0.482              0.638        2      False
+       pombe         cyc1 NM_001023286.3          NM   109 0.527              0.676        1       True
+  neurospora        cyc-1    XM_951393.3          XM   108 0.826              0.629        1       True
+  [arabidopsis] 2 genes pass QC (others: CYTC-1:NM_102130.4:0.64); check orthology
+  [tomato] 2 genes pass QC (others: LOC101261271:XM_004230382.5:0.66); check orthology
+  [rice] 2 genes pass QC (others: LOC4324880:XM_015765793.3:0.56); check orthology
+  [maize] 3 genes pass QC (others: LOC100277932:XM_008676504.3:0.67;LOC103642229:XM_008665543.2:0.64); check orthology
+  [moss] 3 genes pass QC (others: LOC112284250:XM_024523905.3:0.64;LOC112274849:XM_024504659.3:0.62); check orthology
+  [mouse] 2 genes pass QC (others: Cyct:NM_009989.3:0.83); check orthology
+  [cow] 3 genes pass QC (others: LOC100847700:XM_010810497.4:0.90;CYCT:NM_001077963.2:0.84); check orthology
+  [xenopus] 2 genes pass QC (others: cycs:NM_203564.1:0.84); check orthology
+  [urchin] 2 genes pass QC (others: LOC575421:XM_011674046.2:0.68); check orthology
+  [drosophila] 2 genes pass QC (others: Cyt-c-d:NM_001273580.1:0.67); check orthology
+  [honeybee] 2 genes pass QC (others: LOC724543:XM_001120432.4:0.57); check orthology
+  [celegans] 2 genes pass QC (others: cyc-2.2:NM_073755.5:0.57); check orthology
+  [yeast] 2 genes pass QC (others: CYC7:NM_001178854.1:0.59); check orthology
+Failed: marchantia, chlamydomonas, sponge

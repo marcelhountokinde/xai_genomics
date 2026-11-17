@@ -1,0 +1,25 @@
+key,group,organism,symbols,in_core,rationale
+arabidopsis,plant,Arabidopsis thaliana,CYTC-1;CYTC-2,yes,eudicot (rosid); core species
+tomato,plant,Solanum lycopersicum,,no,eudicot (asterid); close to Arabidopsis so useful as a short-branch control
+soybean,plant,Glycine max,,no,eudicot (rosid legume); optional
+rice,plant,Oryza sativa,,no,monocot
+maize,plant,Zea mays,,no,monocot; very close to rice so a short-branch control
+moss,plant,Physcomitrium patens,,no,bryophyte; deep land-plant split
+marchantia,plant,Marchantia polymorpha,,no,liverwort; RefSeq availability uncertain
+chlamydomonas,plant,Chlamydomonas reinhardtii,,no,green alga; very GC-rich genome so a stress test for the composition confound
+mouse,animal,Mus musculus,Cycs;Cyct,yes,rodent; core species; Cyct is the testis-specific paralog
+cow,animal,Bos taurus,,no,placental mammal outside the primate-rodent pair
+chicken,animal,Gallus gallus,,no,bird
+xenopus,animal,Xenopus tropicalis,,no,amphibian
+zebrafish,animal,Danio rerio,cycs;cycsa;cycsb,yes,teleost; core species; extra genome duplication
+ciona,animal,Ciona intestinalis,,no,tunicate; closest invertebrate chordate
+urchin,animal,Strongylocentrotus purpuratus,,no,echinoderm; deuterostome
+drosophila,animal,Drosophila melanogaster,Cyt-c-p;Cyt-c-d,yes,insect; core species; very high GC3
+honeybee,animal,Apis mellifera,,no,insect with an AT-rich genome; may help decorrelate GC3 from distance
+celegans,animal,Caenorhabditis elegans,,no,nematode; fast-evolving so watch branch length
+nematostella,animal,Nematostella vectensis,,no,cnidarian (sea anemone); plant-like appearance but animal sequence
+sponge,animal,Amphimedon queenslandica,,no,sponge; deepest animal split in the pool
+human,human,Homo sapiens,CYCS,yes,reference species
+yeast,fungus,Saccharomyces cerevisiae,CYC1;CYC7,no,fungus sister to animals; here CYC1 is iso-1 cyt c not complex III c1
+pombe,fungus,Schizosaccharomyces pombe,,no,fungus; second fungal lineage
+neurospora,fungus,Neurospora crassa,,no,filamentous fungus; third fungal lineage

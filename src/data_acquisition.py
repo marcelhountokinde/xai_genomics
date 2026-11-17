@@ -1,25 +1,32 @@
 """
-data_acquisition.py -- block 1 of the cytochrome c layer-probing project.
+data_acquisition.py (v2) -- block 2b of the cytochrome c layer-probing project.
 
-Pulls the annotated CDS of cytochrome c for our five species from NCBI RefSeq,
-checks that the sequences are comparable, and writes FASTA files plus a
-manifest.csv recording what we got and when. We deliberately do not align
-anything here; we only check that nothing is obviously wrong.
+Reads a pool of candidate species from config/species_pool.csv, pulls every
+valid cytochrome c CDS NCBI RefSeq has for each of them, and picks one record
+per species with a written rule. Outputs under data/raw/pool/:
+  manifest.csv, cytochrome_c_{cds,protein}.fasta   the selected record per species
+  all_genes.csv, all_genes_{cds,protein}.fasta     one representative per GENE, for
+                                                   every species, selected or not
+                                                   (needed for sensitivity analyses)
+  acquisition_failures.csv                         only if something failed
 
-Usage:
-    python data_acquisition.py --email you@example.com [--api-key KEY]
+Usage (from anywhere; paths are anchored to the project root):
+    python src/data_acquisition.py --email you@example.com
+    python src/data_acquisition.py --email you@example.com --only mouse zebrafish
 
-Exit codes: 0 = all good, 1 = cross-sequence QC flagged something,
-2 = at least one species could not be acquired (nothing is written).
+Selection rule (fixed before any downstream analysis):
+  1. Within a gene: prefer a curated record (NM_) over a predicted model (XM_),
+     then the longest protein isoform, then the lowest accession.
+  2. Across genes of the same species (paralogs): keep the gene whose protein is
+     most identical to the human CYCS protein. This is a one-sided best-hit call,
+     NOT a proof of orthology: it can favour a paralog that happens to be closer
+     to human. So whenever a species has more than one valid gene, it is flagged
+     in qc_flags and must be checked by hand (Ensembl Compara / OrthoDB).
+  3. Human is processed first; its own pick is the gene named CYCS.
 
-Selection rule (fixed before any downstream analysis, see acquire()):
-when several valid records exist for the same gene symbol, keep the longest
-protein isoform, ties broken by lowest accession. The others are kept in the
-manifest (alt_accessions) so we can rerun the analysis as a sensitivity check.
+Exit codes: 0 = all good, 1 = QC flags to review, 2 = some species failed
+(outputs for the others are still written; a human failure aborts everything).
 
-Status: first live run showed that "first valid record wins" picked the
-102 aa Arabidopsis isoform over the 114 aa one purely because of the order
-esearch returned them. Hence the explicit rule above.
 Requires biopython >= 1.80 (for gc_fraction).
 """
 from __future__ import annotations
@@ -44,42 +51,48 @@ from Bio.SeqUtils import gc_fraction
 
 log = logging.getLogger("acq")
 
+ROOT = Path(__file__).resolve().parents[1]   # so paths do not depend on the cwd
+
 # NCBI allows 3 requests/s without an API key and 10/s with one. We stay a bit
 # under both limits: a temporary IP ban costs more time than the sleeps do.
 PAUSE = 0.34
 
-SELECTION_RULE = "longest protein isoform per gene; ties -> lowest accession"
+SELECTION_RULE = ("per gene: curated NM_ over predicted XM_, then longest isoform; "
+                  "across genes: highest identity to human CYCS (flagged if >1 gene)")
+
+# Searched for every species on top of the symbols in the pool file: vertebrate
+# annotations usually reuse the human symbol, so it is a cheap extra net.
+DEFAULT_SYMBOLS = ("CYCS",)
 
 
 # ---------------------------------------------------------------- configuration
 @dataclass(frozen=True)
 class Target:
     key: str
-    group: str       # plant | animal | human
+    group: str       # plant | animal | human | fungus
     organism: str
-    genes: tuple     # candidate symbols, tried in order
+    genes: tuple     # optional symbols to search for, in addition to the title search
 
 
-# Symbols are from memory of the annotations: check each one on NCBI Gene
-# before trusting the output. Drosophila has two cyt c genes, Cyt-c-p
-# (somatic, the one we want) and Cyt-c-d (testis-biased). Arabidopsis also has
-# two (CYTC-1, CYTC-2); which paralog we end up with is a real scientific
-# choice, settled properly in block 2 (orthology), not here.
-# Teleosts went through an extra whole-genome duplication, so zebrafish
-# may carry two cyt c copies (cycsa/cycsb). The live run only validated cycsb.
-TARGETS = (
-    Target("arabidopsis", "plant",  "Arabidopsis thaliana",    ("CYTC-1", "CYTC-2")),
-    Target("drosophila",  "animal", "Drosophila melanogaster", ("Cyt-c-p",)),
-    Target("zebrafish",   "animal", "Danio rerio",             ("cycs", "cycsa", "cycsb")),
-    Target("mouse",       "animal", "Mus musculus",            ("Cycs",)),
-    Target("human",       "human",  "Homo sapiens",            ("CYCS",)),
-)
+def load_pool(path: Path, only: list[str] | None = None) -> list[Target]:
+    df = pd.read_csv(path, dtype=str).fillna("")
+    targets = [Target(r.key, r.group, r.organism,
+                      tuple(s.strip() for s in r.symbols.split(";") if s.strip()))
+               for r in df.itertuples()]
+    if only:
+        targets = [t for t in targets if t.key in only or t.group == "human"]
+    if not any(t.group == "human" for t in targets):
+        raise SystemExit("The pool needs a human row: it is the reference for the orthology call.")
+    targets.sort(key=lambda t: t.group != "human")   # human first
+    return targets
+
 
 # Words that mean "this is a cytochrome c *something*, not cytochrome c itself".
 # Without this, a plain substring match on "cytochrome c" happily accepts
-# the oxidase subunits and the complex III protein c1.
+# the oxidase subunits, complex III protein c1, and algal/bacterial c6 types.
 BAD_PRODUCT_WORDS = ("oxidase", "reductase", "peroxidase", "cytochrome c1",
-                     "biogenesis", "heme lyase")
+                     "biogenesis", "heme lyase", "cytochrome c6", "cytochrome c5",
+                     "cytochrome c2", "c-type", "cytochrome c family")
 
 
 @dataclass(frozen=True)
@@ -91,8 +104,8 @@ class QCConfig:
     # CDS lengths should sit close together; 15% around the median is generous.
     max_len_dev: float = 0.15
     # Below this identity to the human protein we suspect a paralog or a
-    # mis-annotation rather than a true ortholog. Threshold is a first guess;
-    # revisit once we have the real numbers.
+    # mis-annotation rather than a true ortholog. First guess; with a pool that
+    # includes yeast and algae it may need revisiting once we see real numbers.
     min_identity: float = 0.45
 
 
@@ -113,20 +126,27 @@ def _entrez_call(fn, *args, retries: int = 3, **kw):
 
 
 def search_refseq(organism: str, gene: str, retmax: int = 5) -> list[str]:
-    # refseq[filter] keeps curated NM_ records. We skip predicted XM_ models on
-    # purpose: a gene-finder's guess at the start codon would silently shift
-    # every k-mer downstream.
+    # refseq[filter] returns BOTH curated records (NM_) and predicted models
+    # (XM_); the first live run showed XM_ records coming through. We keep both
+    # (many non-model species only have XM_), record the type in the manifest,
+    # and prefer NM_ when both exist. local_qc() still checks start/stop/frame.
     term = (f'"{organism}"[Organism] AND "{gene}"[Gene] '
             f'AND refseq[filter] AND biomol_mrna[prop]')
     return _entrez_call(Entrez.esearch, db="nuccore", term=term, retmax=retmax)["IdList"]
 
 
-def search_by_title(organism: str, retmax: int = 10) -> list[str]:
-    # Fallback when the gene symbol is wrong or the [Gene] field misbehaves.
-    # Looser on purpose: local_qc() throws out oxidases, c1, lyases, etc.
-    # Caveat: results can belong to different genes, so the isoform rule in
-    # acquire() is only meaningful for the symbol searches.
-    term = (f'"{organism}"[Organism] AND cytochrome c[Title] '
+def search_by_title(organism: str, retmax: int = 40) -> list[str]:
+    # The first live run showed that a plain "cytochrome c" title query is
+    # swamped by oxidase subunits and assembly factors: 19 of 20 hits were
+    # junk, and for human and zebrafish the real gene was not even in the top
+    # 20. Hence the NOT clauses and the larger retmax. (Untested query syntax:
+    # if mouse no longer finds Cycs by title, revert the NOT clauses.)
+    # local_qc() remains the real filter; this only keeps junk off the list.
+    # Paralogs (testis-specific copies...) should still come through: we
+    # would rather see and flag them than never know they exist.
+    term = (f'"{organism}"[Organism] AND "cytochrome c"[Title] '
+            f'NOT oxidase[Title] NOT assembly[Title] NOT biogenesis[Title] '
+            f'NOT "cytochrome c1"[Title] NOT "heme lyase"[Title] '
             f'AND refseq[filter] AND biomol_mrna[prop]')
     return _entrez_call(Entrez.esearch, db="nuccore", term=term, retmax=retmax)["IdList"]
 
@@ -150,6 +170,15 @@ def extract_cds(rec: SeqRecord) -> tuple[str, str, str]:
     f = cds[0]
     nt = str(f.extract(rec.seq)).upper()
     return nt, f.qualifiers.get("translation", [""])[0], f.qualifiers.get("product", [""])[0]
+
+
+def gene_symbol(rec: SeqRecord) -> str:
+    """Gene symbol as annotated on the record, '' if absent."""
+    for ftype in ("CDS", "gene"):
+        for f in rec.features:
+            if f.type == ftype and f.qualifiers.get("gene"):
+                return f.qualifiers["gene"][0]
+    return ""
 
 
 def local_qc(nt: str, prot_annot: str, product: str, cfg: QCConfig) -> list[str]:
@@ -184,22 +213,43 @@ def gc3(nt: str) -> float:
     return gc_fraction(nt[2::3])
 
 
-def acquire(t: Target, cfg: QCConfig) -> dict:
-    """Return the selected record of the first search that yields a valid one.
+# ---------------------------------------------------------------- identity helper
+_ALIGNER = PairwiseAligner(mode="global",
+                           substitution_matrix=substitution_matrices.load("BLOSUM62"),
+                           open_gap_score=-10.0, extend_gap_score=-0.5)
 
-    Every rejection is logged so the choice is auditable. When several
-    records pass QC in the same search, SELECTION_RULE decides, and the rest
-    are recorded in alt_accessions with a warning.
+
+def protein_identity(a: str, b: str) -> float:
+    """Identity over a global alignment, divided by the shorter sequence.
+
+    Careful: 1.0 only means the shorter sequence is contained in the longer
+    one, not that the two proteins are the same. Only a sanity check, not a
+    distance for the analysis.
     """
-    # Symbol searches first (precise), title search last (loose).
-    searches = [(f"gene {g}", lambda g=g: search_refseq(t.organism, g)) for g in t.genes]
-    searches.append(("title fallback", lambda: search_by_title(t.organism)))
+    aln = _ALIGNER.align(a, b)[0]
+    matches = sum(a[i] == b[j]
+                  for (s1, e1), (s2, e2) in zip(*aln.aligned)
+                  for i, j in zip(range(s1, e1), range(s2, e2)))
+    return matches / min(len(a), len(b))
 
+
+# ---------------------------------------------------------------- acquisition
+def gather(t: Target, cfg: QCConfig) -> list[dict]:
+    """All records that pass local QC, from every search (symbols + title)."""
+    symbols = list(t.genes) + [g for g in DEFAULT_SYMBOLS
+                               if g.lower() not in {x.lower() for x in t.genes}]
+    searches = [(f"gene {g}", lambda g=g: search_refseq(t.organism, g)) for g in symbols]
+    searches.append(("title", lambda: search_by_title(t.organism)))
+
+    seen: set[str] = set()
+    valid = []
     for label, run in searches:
         uids = run()
         log.info("%s / %s: candidates %s", t.organism, label, uids)
-        valid = []
         for uid in uids:
+            if uid in seen:
+                continue
+            seen.add(uid)
             rec = fetch_genbank(uid)
             try:
                 nt, prot_annot, product = extract_cds(rec)
@@ -211,47 +261,63 @@ def acquire(t: Target, cfg: QCConfig) -> dict:
                 log.info("  %s rejected: %s", rec.id, "; ".join(issues))
                 continue
             protein = str(Seq(nt).translate(table=1)).rstrip("*")
-            log.info("  %s accepted (%s, %d aa)", rec.id, product, len(protein))
-            valid.append(dict(key=t.key, group=t.group, organism=t.organism, gene=label,
-                              accession=rec.id, product=product, cds=nt, protein=protein,
-                              n_nt=len(nt), n_aa=len(protein),
+            gene = gene_symbol(rec)
+            log.info("  %s accepted (%s | gene %s | %d aa)", rec.id, product, gene or "?", len(protein))
+            valid.append(dict(key=t.key, group=t.group, organism=t.organism, gene=gene,
+                              found_by=label, accession=rec.id,
+                              record_type=rec.id.split("_")[0],   # NM (curated) / XM (predicted)
+                              product=product,
+                              cds=nt, protein=protein, n_nt=len(nt), n_aa=len(protein),
                               gc=gc_fraction(nt), gc3=gc3(nt)))
-        if valid:
-            # Selection rule, fixed before looking at any downstream result.
-            # It must not depend on the phylogeny we are about to test against,
-            # otherwise picking the isoform that "works" would bias the correlation.
-            valid.sort(key=lambda v: (-v["n_aa"], v["accession"]))
-            best = valid[0]
-            best["n_valid_candidates"] = len(valid)
-            best["alt_accessions"] = ",".join(v["accession"] for v in valid[1:])
-            best["selection_rule"] = SELECTION_RULE
-            if len(valid) > 1:
-                log.warning("%s: %d valid records (%s); kept %s (%d aa). Alternates: %s",
-                            t.key, len(valid), label, best["accession"], best["n_aa"],
-                            best["alt_accessions"])
-            return best
-    raise RuntimeError(f"No valid sequence found for {t.organism}")
+    return valid
+
+
+def choose(t: Target, valid: list[dict], human_protein: str | None) -> dict:
+    """Apply SELECTION_RULE to the valid records of one species."""
+    by_gene: dict[str, list[dict]] = {}
+    for v in valid:
+        # a record with no gene symbol is never merged with another one
+        by_gene.setdefault(v["gene"] or f"unnamed:{v['accession']}", []).append(v)
+
+    reps = []
+    for recs in by_gene.values():
+        recs.sort(key=lambda v: (v["record_type"] != "NM", -v["n_aa"], v["accession"]))  # rule 1
+        rep = dict(recs[0])
+        rep["alt_accessions"] = ",".join(r["accession"] for r in recs[1:])
+        reps.append(rep)
+
+    if t.group == "human":                                        # rule 3
+        reps.sort(key=lambda r: (r["gene"].upper() != "CYCS", -r["n_aa"], r["accession"]))
+        human_protein = reps[0]["protein"]
+        for r in reps:
+            r["identity_ref"] = protein_identity(r["protein"], human_protein)
+    else:                                                         # rule 2
+        for r in reps:
+            r["identity_ref"] = protein_identity(r["protein"], human_protein)
+        reps.sort(key=lambda r: (-r["identity_ref"], -r["n_aa"], r["accession"]))
+
+    all_genes = [dict(r) for r in reps]    # copies: taken before best gets extra fields
+    best = reps[0]
+    best["_all_genes"] = all_genes
+    best["n_valid_candidates"] = len(valid)
+    best["n_genes"] = len(reps)
+    best["other_genes"] = ";".join(f"{r['gene'] or '?'}:{r['accession']}:{r['identity_ref']:.2f}"
+                                   for r in reps[1:])
+    best["selection_rule"] = SELECTION_RULE
+    if len(reps) > 1:
+        log.warning("%s: %d genes pass QC; kept %s (%s). Others: %s. CHECK ORTHOLOGY.",
+                    t.key, len(reps), best["gene"] or "?", best["accession"], best["other_genes"])
+    return best
+
+
+def acquire(t: Target, cfg: QCConfig, human_protein: str | None) -> dict:
+    valid = gather(t, cfg)
+    if not valid:
+        raise RuntimeError(f"No valid sequence found for {t.organism}")
+    return choose(t, valid, human_protein)
 
 
 # ---------------------------------------------------------------- cross-sequence QC
-_ALIGNER = PairwiseAligner(mode="global",
-                           substitution_matrix=substitution_matrices.load("BLOSUM62"),
-                           open_gap_score=-10.0, extend_gap_score=-0.5)
-
-
-def protein_identity(a: str, b: str) -> float:
-    """Identity over a global alignment, divided by the shorter sequence.
-
-    Only used as a sanity check against paralogs, not as a distance for the
-    analysis. The real distance matrices come in block 2.
-    """
-    aln = _ALIGNER.align(a, b)[0]
-    matches = sum(a[i] == b[j]
-                  for (s1, e1), (s2, e2) in zip(*aln.aligned)
-                  for i, j in zip(range(s1, e1), range(s2, e2)))
-    return matches / min(len(a), len(b))
-
-
 def cross_qc(rows: list[dict], cfg: QCConfig) -> list[dict]:
     med = median(r["n_nt"] for r in rows)
     human_prot = next(r for r in rows if r["group"] == "human")["protein"]
@@ -263,7 +329,9 @@ def cross_qc(rows: list[dict], cfg: QCConfig) -> list[dict]:
         r["identity_vs_human"] = (1.0 if r["group"] == "human"
                                   else protein_identity(r["protein"], human_prot))
         if r["identity_vs_human"] < cfg.min_identity:
-            flags.append("low identity to human: possible paralog")
+            flags.append("low identity to human: possible paralog or wrong gene")
+        if r["n_genes"] > 1:
+            flags.append(f"{r['n_genes']} genes pass QC (others: {r['other_genes']}); check orthology")
         if r["cds"] in seen:   # same CDS twice would make a distance of exactly 0
             flags.append(f"CDS identical to {seen[r['cds']]}")
         seen[r["cds"]] = r["key"]
@@ -273,7 +341,7 @@ def cross_qc(rows: list[dict], cfg: QCConfig) -> list[dict]:
 
 
 # ---------------------------------------------------------------- outputs
-def write_outputs(rows: list[dict], out: Path) -> None:
+def write_outputs(rows: list[dict], failed: list[tuple], out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for kind in ("cds", "protein"):
         recs = [SeqRecord(Seq(r[kind]), id=f"{r['key']}|{r['accession']}",
@@ -281,14 +349,34 @@ def write_outputs(rows: list[dict], out: Path) -> None:
                 for r in rows]
         SeqIO.write(recs, out / f"cytochrome_c_{kind}.fasta", "fasta")
 
-    df = pd.DataFrame([{k: v for k, v in r.items() if k not in ("cds", "protein")}
+    # One line per gene per species, selected or not. Without this, any later
+    # change of selection rule would mean downloading everything again.
+    cand = []
+    for r in rows:
+        for g in r["_all_genes"]:
+            cand.append(dict(g, selected=(g["accession"] == r["accession"])))
+    for kind in ("cds", "protein"):
+        recs = [SeqRecord(Seq(g[kind]), id=f"{g['key']}|{g['gene'] or 'unnamed'}|{g['accession']}",
+                          description=f"{g['organism']} selected={g['selected']}")
+                for g in cand]
+        SeqIO.write(recs, out / f"all_genes_{kind}.fasta", "fasta")
+    keep = ["key", "group", "organism", "gene", "accession", "record_type", "n_aa", "n_nt",
+            "gc", "gc3", "identity_ref", "alt_accessions", "selected"]
+    pd.DataFrame(cand)[keep].to_csv(out / "all_genes.csv", index=False)
+
+    df = pd.DataFrame([{k: v for k, v in r.items() if k not in ("cds", "protein", "_all_genes")}
                        for r in rows])
     # Provenance: enough to rerun and explain any difference later.
     df["retrieved_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     df["biopython"] = Bio.__version__
     df.to_csv(out / "manifest.csv", index=False)
-    print(df[["key", "accession", "n_nt", "n_aa", "gc", "gc3", "identity_vs_human",
-              "n_valid_candidates", "qc_passed", "qc_flags"]].round(3).to_string(index=False))
+    if failed:
+        pd.DataFrame(failed, columns=["key", "reason"]).to_csv(
+            out / "acquisition_failures.csv", index=False)
+    print(df[["key", "gene", "accession", "record_type", "n_aa", "gc3",
+              "identity_vs_human", "n_genes", "qc_passed"]].round(3).to_string(index=False))
+    for _, r in df[df["qc_flags"] != ""].iterrows():
+        print(f"  [{r['key']}] {r['qc_flags']}")
 
 
 def main() -> int:
@@ -296,7 +384,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--email", required=True, help="NCBI wants a contact address")
     ap.add_argument("--api-key", default=None)
-    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "raw")
+    ap.add_argument("--pool", type=Path, default=ROOT / "config" / "species_pool.csv")
+    ap.add_argument("--out", type=Path, default=ROOT / "data" / "raw" / "pool")
+    ap.add_argument("--only", nargs="+", default=None, help="restrict to these species keys")
     args = ap.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -305,20 +395,27 @@ def main() -> int:
         PAUSE = 0.11
 
     cfg = QCConfig()
-    rows, failed = [], []
-    for t in TARGETS:
+    rows, failed, human_protein = [], [], None
+    for t in load_pool(args.pool, args.only):
         try:
-            rows.append(acquire(t, cfg))
+            row = acquire(t, cfg, human_protein)
         except RuntimeError as exc:
             log.error("%s", exc)
-            failed.append(t.key)
-    if failed:   # report everything at once, write nothing partial
-        print(f"Acquisition failed for: {', '.join(failed)}")
-        return 2
+            if t.group == "human":
+                print("Human reference failed: cannot continue.")
+                return 2
+            failed.append((t.key, str(exc)))
+            continue
+        if t.group == "human":
+            human_protein = row["protein"]
+        rows.append(row)
 
     rows = cross_qc(rows, cfg)
-    write_outputs(rows, args.out)
-    return 0 if all(r["qc_passed"] for r in rows) else 1   # 1 = look at the flags
+    write_outputs(rows, failed, args.out)
+    if failed:
+        print("Failed:", ", ".join(k for k, _ in failed))
+        return 2
+    return 0 if all(r["qc_passed"] for r in rows) else 1
 
 
 if __name__ == "__main__":
