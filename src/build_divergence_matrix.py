@@ -16,6 +16,13 @@ Usage:
 Reads : data/external/timetree_species.nwk, config/timetree_tips.csv
 Writes: data/processed/divergence_mya.csv
 
+Rounding: the matrix is rounded to 6 decimals. TimeTree gives 5 decimals, so a
+half-sum has at most 6, and rounding there removes float noise exactly. Without
+it, pairs that are mathematically tied (same node of the tree) differ in the
+13th decimal, and the size of that noise depends on the Python version (sum()
+became compensated in 3.12). A rank correlation then breaks the ties
+differently on two machines and gives different numbers.
+
 Known limits, printed at the end of every run:
   * the Newick file carries one number per node (a median estimate), no
     confidence interval; those are on the TimeTree website only;
@@ -41,7 +48,7 @@ def divergence_matrix(tree, tips: dict) -> pd.DataFrame:
     for i, a in enumerate(keys):
         for j in range(i + 1, len(keys)):
             m[i, j] = m[j, i] = tree.distance(tips[a], tips[keys[j]]) / 2
-    return pd.DataFrame(m, index=keys, columns=keys)
+    return pd.DataFrame(m, index=keys, columns=keys).round(6)   # see "Rounding" above
 
 
 def main() -> int:
