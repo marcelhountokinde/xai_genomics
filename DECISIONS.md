@@ -1,0 +1,74 @@
+# Decision log
+
+Every choice that could change a result, with the reason and the alternative.
+Rule: a decision is written here BEFORE its effect on a model result is known.
+When a rule is changed after seeing a result, say so in the entry (post hoc).
+
+## 1. Focal gene and core species
+- Focal gene: cytochrome c (universal in aerobic eukaryotes, short ~315 nt, many fixed positions).
+  Limit: one gene = one evolutionary history; to be replicated on a second focal gene.
+- Core species: human, mouse, zebrafish, Drosophila, Arabidopsis.
+
+## 2. Record and isoform rule (block 1 / 2b)
+- Per gene: curated record (NM_) over predicted (XM_), then longest protein isoform, then lowest accession.
+- Why: independent of the phylogeny we test against.
+- History: the first rule ("first valid record wins") kept a 102 aa Arabidopsis isoform only because of the order
+  NCBI listed results. Replaced before any analysis.
+- Sensitivity to run later: shorter isoforms, NM_-only records.
+
+## 3. Orthology bands (block 2c-1)
+- Genes within 0.05 identity-to-human of the species' best gene = co-orthologs (equally good candidates).
+  Genes below that are treated as divergent paralogs and left out.
+- Identity moves in steps of 1/105 (~0.0095), so margins under ~0.02 are a coin toss.
+- Identical CDS inside a band count once (cow: same locus annotated twice).
+- Species composition = mean over the band, with min and max (the copy choice becomes an error bar).
+- Margin 0.05 is arbitrary; between 0.03 and 0.07 only yeast changes status.
+- The single "main pick" (curated first, then accession order) is neutral on purpose and is used only where one
+  sequence is needed (e.g. building chimeras).
+
+## 4. Divergence times (block 2c-2)
+- Source: TimeTree species-list export (Newick, median times). Divergence = half the tip-to-tip distance.
+- Two species (Nematostella, Strongylocentrotus) carry an asterisk: TimeTree used a topologically equivalent
+  substitute taxon (see data/external/SOURCES.md). Sensitivity run without them is mandatory.
+- Many exact ties (polytomies: no study splits several lineages), so rank statistics have limited resolution.
+- Rounding to 6 decimals: before it, results depended on the Python version (3.10 vs 3.12 float sums) and the
+  animal rho moved from +0.376 to +0.282. Fixed; results now identical across versions.
+
+## 5. Composition screen (block 2c-2)
+- Mantel test: Spearman correlation between |difference in GC3| and divergence time, p-value by shuffling species labels.
+- Pool of 21 species: all rho +0.051 (p 0.234), animals +0.375 (p 0.055), plants +0.181 (p 0.199).
+- Caveat: GC3 of one gene (~105 codons) has sampling noise of about +-0.05.
+
+## 6. Species selection (block 2c-4)
+- Initial rule: 15 species; mandatory core; quotas (>=4 plants, >=8 animals incl. human, >=1 fungus);
+  Faith phylogenetic diversity >= 95% of best; then lowest composition objective.
+- POST HOC changes, made after the first run, for structural reasons and not because of a model result:
+  at most 2 fungi (they sit in one polytomy, so each extra one inflated diversity), at least 13 distinct pairwise
+  divergence values (the first winner had 11, the lowest possible), diversity threshold relaxed to 90%.
+- Finding: with a finer divergence ladder, composition tracks divergence MORE in animals (rho 0.26 -> 0.40-0.49).
+  Species choice cannot remove this link; the controls are the codon-harmonised corpus and synonymous recoding.
+- The winner of each variant beats >99% of eligible subsets: partly noise from single-gene GC3.
+  To re-test with composition measured on hundreds of genes (block 3a).
+- Variants run: V2 (objective +0.164), V3 = V2 without the two substituted species (+0.218),
+  V2 + chicken (+0.189), V4 = V2 + chicken + maize (+0.202).
+  Their scores are nearly tied, so the data do not choose between them; the final choice rests on biological coverage.
+
+### 6.1 Final list: V4 (confirmed)
+- Animals (8, human included): human, mouse, chicken, zebrafish, ciona, drosophila, honeybee, nematostella.
+- Plants (5): arabidopsis, tomato, soybean, maize, moss.
+- Fungi (2): yeast, pombe.
+- Not selected: rice, cow, xenopus, urchin, celegans, neurospora. Not acquired: marchantia, chlamydomonas, sponge.
+- Command:
+  `python src/select_species.py --max-fungi 2 --min-levels 13 --pd-frac 0.90 --mandatory human mouse zebrafish drosophila arabidopsis chicken maize --tag _v4`
+- Scores: objective +0.202 (rho_all -0.049, rho_animal +0.454), Faith PD 94.3% of the best PD under these
+  constraints, 13 distinct divergence values. 825 eligible subsets; median objective +0.331;
+  next five objectives +0.205 to +0.213.
+- Why V4: a vertebrate ladder whose largest gap is 235 My (mouse 84 -> chicken 319 Mya from human) instead of
+  352 My (mouse -> zebrafish without chicken), and a monocot (maize) among the plants.
+  Cost against V2: +0.04 on the objective, which is within the single-gene noise.
+- POST HOC: making chicken and maize mandatory was decided after seeing the V2 result, for coverage reasons and
+  not because of any model result.
+- Weak point: maize has the widest co-ortholog band in GC3 (0.61 to 0.81 across its three copies), so its
+  composition is the least certain of the 15. Re-measured genome-wide in block 3a.
+- Reproducibility: rerun on Python 3.13 gave identical numbers to the Python 3.10 run.
+- Outputs: data/processed/species_selection_v4.csv, selection_top_subsets_v4.csv; copied to config/species_final.csv.
