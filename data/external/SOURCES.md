@@ -32,6 +32,10 @@
 ### Asterisks (substitute taxa)
 - FAQ: when a taxon does not appear on the TimeTree guide tree, TimeTree may infer its position from a parent
   taxon and provide a topologically equivalent substitute, listed in the Node Summary (click the node).
-- Nematostella vectensis (in the final 15 species): the pairwise result page mentions no substitute.
-  TO FILL IN: substitute identity from the Node Summary of the species-list timetree.
+- Nematostella vectensis (in the final 15 species), checked 2026-11-21 by uploading a species list
+  (Homo sapiens, Drosophila melanogaster, Nematostella vectensis) to "Load a List of Species":
+  "Unresolved Names" reports "Nematostella vectensis (replaced with Nematostella)", and the Node Summary of that
+  tip gives scientific name Nematostella, rank genus. The substitute is therefore the genus itself, not another
+  species. Since N. vectensis belongs to that genus, its split from bilaterians is the same node: no effect on
+  the divergence times. The pairwise result page mentions no substitute.
 - Strongylocentrotus purpuratus: not in the final 15 species; substitute not checked.

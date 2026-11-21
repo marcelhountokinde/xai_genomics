@@ -27,9 +27,12 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   sequence is needed (e.g. building chimeras).
 
 ## 4. Divergence times (block 2c-2)
-- Source: TimeTree species-list export (Newick, median times). Divergence = half the tip-to-tip distance.
+- Source: TimeTree species-list export (Newick, adjusted times: robust averages of study times, smoothed so the
+  tree is ultrametric; see data/external/SOURCES.md). Divergence = half the tip-to-tip distance.
 - Two species (Nematostella, Strongylocentrotus) carry an asterisk: TimeTree used a topologically equivalent
   substitute taxon (see data/external/SOURCES.md). Sensitivity run without them is mandatory.
+  Checked 2026-11-21: Nematostella vectensis is replaced by its genus, Nematostella (same node, no effect on
+  times). Strongylocentrotus is not in the final 15 species and was not checked.
 - Many exact ties (polytomies: no study splits several lineages), so rank statistics have limited resolution.
 - Rounding to 6 decimals: before it, results depended on the Python version (3.10 vs 3.12 float sums) and the
   animal rho moved from +0.376 to +0.282. Fixed; results now identical across versions.
