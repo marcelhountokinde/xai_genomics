@@ -6,7 +6,7 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
 
 ## 1. Focal gene and core species
 - Focal gene: cytochrome c (universal in aerobic eukaryotes, short ~315 nt, many fixed positions).
-  Limit: one gene = one evolutionary history; to be replicated on a second focal gene.
+  Limit: one gene = one evolutionary history; a second gene is held out for a later replication (section 7).
 - Core species: human, mouse, zebrafish, Drosophila, Arabidopsis.
 
 ## 2. Record and isoform rule (block 1 / 2b)
@@ -92,3 +92,22 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   composition is the least certain of the 15. Re-measured genome-wide in block 3a.
 - Reproducibility: rerun on Python 3.13 gave identical numbers to the Python 3.10 run.
 - Outputs: data/processed/species_selection_v4.csv, selection_top_subsets_v4.csv; copied to config/species_final.csv.
+
+## 7. Scope and plan (decided 2026-11-21, before block 3a and before any model result)
+- The scope below was set for time and compute reasons, not because of any result.
+- Orthology: OrthoFinder on NCBI RefSeq proteomes, rather than a public ortholog database, because each protein
+  must map exactly to its CDS (the model reads nucleotides) and all 15 species must go through one method.
+- Compute: data preparation on a local CPU machine; model training on free cloud GPUs (Kaggle), with checkpoints.
+- Stage B (causal): at least one well-controlled experiment; more only if time allows.
+- Chimeras: kept, reduced in breadth, not in resolution. All fractions from 0% to 100% in 10% steps (few points
+  could not tell a gradual shift from an abrupt one between two points), on 2 or 3 animal x plant pairs, with the
+  animal x animal chimera as the control for the junction itself. Which end carries the plant part: to decide in
+  block 5.
+- Second focal gene: no replication analysis planned, but one gene is held out of the training corpus now so that
+  replication stays possible without retraining. Selection rule, fixed before looking at any candidate:
+  1. a single-copy orthogroup present in all 15 species (OrthoFinder output);
+  2. not homologous to cytochrome c;
+  3. protein length 90 to 170 aa in every species, so the CDS fits in one 512-nt window like cytochrome c;
+  4. among the genes passing 1-3, one drawn at random with a fixed seed (recorded here when drawn),
+     so the choice cannot favour a gene expected to give a nice result.
+  If no gene passes 1-3, the length bounds are widened, and the change is written here.
