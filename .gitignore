@@ -1,1 +1,4 @@
 __pycache__/
+data/raw/genomes/*/
+data/interim/
+data/interim/

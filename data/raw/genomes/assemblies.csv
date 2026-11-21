@@ -1,0 +1,16 @@
+key,group,organism,status,accession,organism_reported,tax_id,assembly_name,assembly_level,refseq_category,annotation_name,annotation_date,annotation_provider,protein_coding_genes
+mouse,animal,Mus musculus,ok,GCF_000001635.27,Mus musculus,10090,GRCm39,Chromosome,reference genome,GCF_000001635.27-RS_2024_02,2024-02-01,NCBI RefSeq,22198
+chicken,animal,Gallus gallus,ok,GCF_016699485.2,Gallus gallus,9031,bGalGal1.mat.broiler.GRCg7b,Chromosome,reference genome,NCBI Gallus gallus Annotation Release 106,2021-12-23,NCBI RefSeq,18023
+zebrafish,animal,Danio rerio,ok,GCF_052040795.2,Danio rerio,7955,GRCz13ab,Complete Genome,reference genome,GCF_052040795.2-RS_2026_08,2026-08-31,NCBI RefSeq,28509
+ciona,animal,Ciona intestinalis,ok,GCF_018327825.1,Ciona intestinalis,7719,ASM1832782v2,Chromosome,reference genome,GCF_018327825.1-RS_2026_01,2026-01-16,NCBI RefSeq,15365
+drosophila,animal,Drosophila melanogaster,ok,GCF_000001215.4,Drosophila melanogaster,7227,Release 6 plus ISO1 MT,Chromosome,reference genome,FlyBase Release 6.54,2023-12-26,FlyBase,13962
+honeybee,animal,Apis mellifera,ok,GCF_003254395.2,Apis mellifera,7460,Amel_HAv3.1,Chromosome,reference genome,NCBI Apis mellifera Annotation Release 104,2018-09-13,NCBI RefSeq,9935
+nematostella,animal,Nematostella vectensis,ok,GCF_932526225.1,Nematostella vectensis,45351,jaNemVect1.1,Chromosome,reference genome,NCBI Nematostella vectensis Annotation Release 101,2022-06-10,NCBI RefSeq,19231
+yeast,fungus,Saccharomyces cerevisiae,ok,GCF_000146045.2,Saccharomyces cerevisiae S288C,559292,R64,Complete Genome,reference genome,SGD R64-5-1,2026-07-10,SGD,6021
+pombe,fungus,Schizosaccharomyces pombe,ok,GCF_000002945.2,Schizosaccharomyces pombe,4896,ASM294v3,Chromosome,reference genome,GCF_000002945.2-RS_2026_11,2026-11-13,PomBase,5126
+human,human,Homo sapiens,ok,GCF_000001405.40,Homo sapiens,9606,GRCh38.p14,Chromosome,reference genome,GCF_000001405.40-RS_2026_11,2026-11-07,NCBI RefSeq,20054
+arabidopsis,plant,Arabidopsis thaliana,ok,GCF_000001735.4,Arabidopsis thaliana,3702,TAIR10.1,Chromosome,reference genome,Annotation submitted by TAIR and Araport,2022-10-20,TAIR and Araport,27562
+tomato,plant,Solanum lycopersicum,ok,GCF_036512215.1,Solanum lycopersicum,4081,SLM_r2.1,Chromosome,reference genome,GCF_036512215.1-RS_2024_09,2024-09-20,NCBI RefSeq,28611
+soybean,plant,Glycine max,ok,GCF_000004515.6,Glycine max,3847,Glycine_max_v4.0,Chromosome,reference genome,GCF_000004515.6-RS_2025_01,2025-01-28,NCBI RefSeq,47068
+maize,plant,Zea mays,ok,GCF_902167145.1,Zea mays,4577,Zm-B73-REFERENCE-NAM-5.0,Chromosome,reference genome,GCF_902167145.1-RS_2025_02,2025-02-14,NCBI RefSeq,34313
+moss,plant,Physcomitrium patens,ok,GCF_059467195.1,Physcomitrium patens,3218,ASM5946719v1,Complete Genome,reference genome,GCF_059467195.1-RS_2026_11,2026-11-02,NCBI RefSeq,21298

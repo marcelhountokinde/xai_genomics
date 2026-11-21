@@ -111,3 +111,26 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   4. among the genes passing 1-3, one drawn at random with a fixed seed (recorded here when drawn),
      so the choice cannot favour a gene expected to give a nice result.
   If no gene passes 1-3, the length bounds are widened, and the change is written here.
+
+## 8. Block 3a-1: genomes and one protein per gene (2026-11-21, before any model result)
+- Assemblies: the NCBI reference RefSeq (GCF_) genome of each species; all 15 had exactly one candidate
+  (data/raw/genomes/assemblies.csv with annotation names and dates; md5 of every downloaded file in files.csv).
+  Annotation providers differ (NCBI RefSeq pipeline for most; FlyBase, SGD, TAIR/Araport; a 2018 NCBI release for
+  honeybee): declared limit.
+- Only CDS on the nuclear primary assembly are kept: organelle sequences and alternative loci/patches are removed
+  (sequence_report.jsonl). Check: mouse, chicken, zebrafish, ciona, drosophila and honeybee each lose exactly 13
+  CDS this way, the 13 protein-coding genes of animal mitochondrial DNA.
+- CDS flagged partial, pseudo, transl_except or exception are dropped. The exceptions were checked before deciding:
+  almost none translate exactly into their RefSeq protein (zebrafish 8842 "annotated by transcript or proteomic
+  data", 10 exact; maize 1103, 13; soybean 775, 2; human 2920, 8), because the protein was built from transcripts
+  that differ from the genome. Keeping the few exact ones would add under 1% of CDS, only atypical cases (ribosomal
+  slippage, trans-splicing), so the strict rule stays. Cost: zebrafish keeps 24,901 of 28,509 annotated genes.
+- Sequence QC as in block 1, plus: the standard-code translation of the CDS must equal the RefSeq protein exactly.
+- One isoform per gene (GeneID), block 1 rule (curated, then longest, then lowest accession).
+- From now on GC and GC3 exclude the stop codon (block 2 values included it; human cytochrome c GC3 0.538 -> 0.543).
+- The cytochrome c records of blocks 1-2 occur verbatim in the new annotations for 14 species. Zebrafish differs by
+  one synonymous change (codon 68 TAT -> TAC, both Tyr), likely a polymorphism between the fish behind the mRNA
+  record and the reference genome. The block 1 record stays the focal sequence. The cytochrome c family is removed
+  from training by sequence similarity (block 3a-3), not by identifier.
+- Result: 307,391 proteins (one per gene) for OrthoFinder; per-species counts and drop reasons in
+  data/processed/proteome_summary.csv.
