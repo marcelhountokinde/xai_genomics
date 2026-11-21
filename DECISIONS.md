@@ -34,6 +34,23 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
 - Rounding to 6 decimals: before it, results depended on the Python version (3.10 vs 3.12 float sums) and the
   animal rho moved from +0.376 to +0.282. Fixed; results now identical across versions.
 
+### 4.1 Ties in the divergence matrix (decided 2026-11-21, before any model result)
+- In the 15 final species: 105 pairs, 13 distinct values.
+- Most ties are true: every animal is exactly as far from a plant (1515.8 Mya, 50 pairs) or from a fungus
+  (1164.3 Mya, 16 pairs) as any other animal, because the pairs share the same split.
+- One tie is an artefact: 17 pairs at 692.17 Mya mix two different splits.
+  10 pairs protostome (drosophila, honeybee) vs deuterostome (human, mouse, chicken, zebrafish, ciona);
+  7 pairs nematostella vs bilaterians, which split earlier. TimeTree's study estimate for human-nematostella
+  is 682 Mya, younger than the split it must precede; the adjusted time raised it to 692 (data/external/SOURCES.md).
+- Main analysis: TimeTree adjusted times as they are, ties kept (Spearman uses average ranks).
+  Declared limit: rank statistics cannot reward or penalise the model on the order of these two splits.
+- Sensitivity analysis: break the artefactual tie with the known branching order only, by adding a tiny
+  epsilon (0.001 My) to the 7 nematostella pairs. This states an order, not a date, which is legitimate only
+  for rank statistics (Spearman, Mantel on ranks). Never used for value-based statistics (Pearson,
+  regressions in million years), where epsilon would act as an invented date.
+- To verify in the literature: cnidarians as the sister group of all bilaterians.
+- If the conclusions differ between the two analyses, report both.
+
 ## 5. Composition screen (block 2c-2)
 - Mantel test: Spearman correlation between |difference in GC3| and divergence time, p-value by shuffling species labels.
 - Pool of 21 species: all rho +0.051 (p 0.234), animals +0.375 (p 0.055), plants +0.181 (p 0.199).
