@@ -1,0 +1,16 @@
+key,absent,copies_resolved,sequences,absent_pct
+mouse,0,27,1107,0.0
+chicken,77,12,1030,7.0
+zebrafish,194,48,913,17.5
+ciona,90,30,1017,8.1
+drosophila,24,66,1083,2.2
+honeybee,32,11,1075,2.9
+nematostella,28,31,1079,2.5
+yeast,288,28,819,26.0
+pombe,195,29,912,17.6
+human,2,26,1105,0.2
+arabidopsis,6,246,1101,0.5
+tomato,15,152,1092,1.4
+soybean,3,852,1104,0.3
+maize,24,394,1083,2.2
+moss,12,313,1095,1.1

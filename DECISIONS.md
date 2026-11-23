@@ -134,3 +134,95 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   from training by sequence similarity (block 3a-3), not by identifier.
 - Result: 307,391 proteins (one per gene) for OrthoFinder; per-species counts and drop reasons in
   data/processed/proteome_summary.csv.
+
+## 9. Block 3a-2/3a-3: orthology and the corpus rule (2026-11-23, before any model result)
+- OrthoFinder 3.2 (DIAMOND 2.2.9 searches, default MSA gene trees: FAMSA + FastTree), 12 threads, run 2026-11-21.
+  286,493 genes (93.2%) in 21,048 orthogroups; 1,336 present in all 15 species, only 42 single-copy in all 15.
+- Rooting: OrthoFinder's own root (STRIDE) put yeast + pombe as outgroup, i.e. animals closer to plants than to
+  fungi, which contradicts the well-established animal-fungus group (opisthokonts). The gene-tree reconciliation
+  was rerun from the existing gene trees (-fgt) with our TimeTree tree pruned to the 15 species
+  (config/species_tree_rooted.nwk, root between plants and opisthokonts, -s). After rerun: 21,592 root families
+  (hierarchical orthogroups), 1,248 present in all 15.
+- Why "single-copy in all 15" cannot hold: among families present in all 15, the species with 2+ copies are
+  mostly plants (soybean 1212, maize 943, moss 866, arabidopsis 798, tomato 761), then vertebrates (mouse 646,
+  human 618, zebrafish 574), fungi least (yeast 234, pombe 176); whole-genome duplications are the likely cause
+  (to check in the literature).
+- Corpus rule (src/select_corpus_families.py), on root families (all descendants of one gene of the last
+  common ancestor of the 15 species; OrthoFinder 3 writes them in Orthogroups/Orthogroups.tsv):
+  1. present in at least 13 of the 15 species (absences are often annotation gaps, e.g. zebrafish exceptions);
+  2. a species may carry 2 or 3 copies only if, in the family's gene tree, its copies are separated from all other
+     members by one split (a duplication inside that species: every copy is equally orthologous to the other
+     species). Families whose copies come from an older duplication are left out: picking copies at random there
+     could pair human copy A with mouse copy B, two paralogs;
+  3. one copy per species, with the block 1 rule (curated, then longest, then lowest accession);
+  4. check after selection: absences per species. If one species is absent from far more families than the
+     others, it is discussed before the corpus is accepted.
+- Removed before the rule: every root family that shares a gene tree with one of our cytochrome c proteins
+  (located by exact protein sequence), and likewise for the held-out second gene. Sharing a gene tree means
+  the families were one family before rooting, so close relatives go out too, which is the safer side.
+- Second gene draw: seed 20261121, among root families single-copy in all 15 with a 90-170 aa protein in every
+  species (rule of section 7). The drawn family is recorded in data/processed/heldout_second_gene.csv.
+- Cytochrome c check: all 15 of our cytochrome c proteins found, in a single gene tree (OG0001799).
+- POST HOC widening of the second-gene bounds (decided after seeing that 0 of the 42 families single-copy in all
+  15 fit 90-170 aa in every species, before seeing which genes they are, before any model result): the lower
+  bound stays 90 aa; the upper bound is raised to the smallest value giving 5 candidates (the 5th smallest
+  longest-protein length among families passing the lower bound); then the same seeded draw. Mechanical and
+  blind to gene identity, so the draw stays neutral. The gene may no longer fit one 512-nt window; a later
+  replication would then use several windows.
+- Second gene drawn (2026-11-23): upper bound raised to 324 aa (5 candidates), seed 20261121 drew OG0005500,
+  human gene PIGC (an ER membrane subunit of the first enzyme of GPI-anchor synthesis). Its function played no role
+  in the draw. Its gene tree is removed from the corpus.
+- Corpus result (2026-11-23): 21,592 root families -> 2,775 present in >= 13 species -> 1,457 with <= 3 copies ->
+  1,107 kept (350 left out because their copies come from an older duplication). 15,615 sequences, 26.95 Mnt of
+  CDS. Species-specific copies resolved: soybean 852 families, maize 394, moss 313, arabidopsis 246, tomato 152,
+  human and mouse 26-27, as expected from a recent soybean genome duplication.
+- Absences (check 4): yeast 26.0%, pombe 17.6%, zebrafish 17.5%, ciona 8.1%, chicken 7.0%, all others < 3%.
+  Fungi: probably real gene losses; zebrafish: the CDS dropped for annotation exceptions (section 8).
+  Accepted, because (a) the two fungi are held out of training, so their absences only shrink their evaluation
+  sets (819 and 912 genes, still large); (b) zebrafish keeps 913 sequences against about 1,100 for most species,
+  and training will sample windows evenly across species (block 3b), which removes the imbalance at no cost.
+  Analyses that need the same genes in all 15 species are restricted to complete families; their number is to be
+  reported.
+- Known bias (see below) applies to the whole corpus.
+
+## 10. Block 2d and 3a-4: permutation framework and the composition re-test (2026-11-23, before running it)
+- src/mantel.py, used by every later analysis: Spearman Mantel test (Pearson correlation of the ranks of the
+  pairwise values, average ranks for ties, values rounded before ranking), p-value one-sided by shuffling species
+  labels, exact enumeration when n! fits the budget (5 plants: 120), otherwise 9,999 Monte Carlo permutations
+  with a fixed seed. Partial Mantel: residuals of ranks after regression on the ranks of the control matrix.
+  Checks: statistic equals scipy's Spearman on the upper triangle; exact p equals brute force for n = 5; under no
+  relation, p < 0.05 in 4.1% of 1,500 random cases (calibrated).
+- 3a-4 design: species GC3 = mean over its corpus genes (each gene weighs the same, so a few long genes do not
+  dominate); pooled-codon and whole-proteome values reported for comparison. Mantel |dGC3| vs TimeTree divergence
+  on all 15, the 8 animals and the 5 plants; main analysis with TimeTree ties, sensitivity with the epsilon
+  tie-break (section 4.1); 95% interval by bootstrap over families (1,000 resamples).
+- How it will be read: block 2c-4 chose V4 on single-gene GC3 (objective +0.202, rho_animal +0.454). If the
+  corpus-based values are similar, the selection was not driven by single-gene noise; if they differ a lot, the
+  selection score was mostly noise, which does not change the species list (chosen for coverage) but must be
+  reported. Either way the composition confound is handled by the harmonised arm and partial Mantel, not by the
+  species choice.
+- Result (2026-11-23). GC3 on the corpus vs on cytochrome c alone: correlation +0.81 across the 15 species, median
+  difference 0.057; largest gaps pombe (0.527 -> 0.322), maize (0.702 -> 0.524), drosophila (0.807 -> 0.666), moss
+  (0.596 -> 0.477), chicken (0.481 -> 0.563). Several exceed the +-0.05 sampling noise of one gene: a single gene
+  also carries its own codon habits (cytochrome c is highly expressed), as anticipated.
+  Within-species spread of GC3 across genes is largest in human and chicken (sd 0.157, 0.153), smallest in pombe
+  (0.034). Corpus genes are AT-richer at third positions than the whole proteome in several species (honeybee
+  0.172 vs 0.315, maize 0.524 vs 0.653): the corpus bias of section 11 is visible in composition too.
+- Mantel |dGC3| vs divergence, corpus GC3 (single-gene value in brackets):
+  all 15: rho +0.071, p 0.194 (-0.047); animals: +0.430, p 0.054 (+0.454); plants: +0.420, p 0.217, exact
+  (+0.400). Epsilon tie-break: all 15 +0.063, p 0.211; animals +0.277, p 0.180.
+  Selection objective on the corpus: +0.251 (V4 with cytochrome c: +0.202).
+- Reading, as set above: values are close to the single-gene ones, so the species selection was not driven by
+  single-gene noise. The composition-divergence link among animals is real in size (+0.43) though only borderline
+  in significance with 8 species, and about a third of it comes from the nematostella tie (+0.28 once the tie is
+  broken by branching order). No detectable link over all 15 species. The confound stays, and is handled by the
+  harmonised arm and partial Mantel. The bootstrap interval is narrow because per-species GC3 is now precise; the
+  uncertainty that matters with 8 or 15 species is the species-label permutation (p), not gene sampling.
+- The ranking of V4 among all eligible subsets cannot be redone on corpus GC3: the 6 unselected species have no
+  genome-wide data. Declared limit.
+
+## 11. Known bias of the corpus (declared)
+- Families present from fungi to plants are ancient, conserved, often highly expressed
+  genes, like cytochrome c. Good for orthology and for transfer to the focal gene; conclusions may not extend to
+  fast-evolving or lineage-specific genes. In such conserved genes, differences between close species sit mostly
+  at synonymous sites, which makes the codon-harmonised arm essential.

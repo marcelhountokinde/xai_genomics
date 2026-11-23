@@ -1,0 +1,6 @@
+subset,divergence,rho_corpus,p_corpus,ci95_low,ci95_high,rho_single_gene,p_single_gene,perms,exact
+all 15,TimeTree ties,0.0712,0.1943,0.0624,0.0802,-0.0471,0.6633,9999,False
+all 15,epsilon tie-break,0.063,0.2114,0.0538,0.0727,-0.0625,0.7363,9999,False
+animals (8),TimeTree ties,0.4303,0.054,0.4238,0.439,0.4536,0.041,9999,False
+animals (8),epsilon tie-break,0.2767,0.1797,0.2663,0.3076,0.2139,0.2748,9999,False
+plants (5),TimeTree ties,0.4195,0.2167,0.4195,0.4195,0.4005,0.2333,120,True
