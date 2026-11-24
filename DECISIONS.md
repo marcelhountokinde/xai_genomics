@@ -294,3 +294,40 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   where the model first goes beyond the baselines is a direct measure for the abstraction ladder.
 - The held-out species tests (section 12) answer a different question (composition vs phylogeny, generalisation
   to unseen species) and do not replace these baselines.
+
+## 15. Block 3b: model and training (decided 2026-11-24, before any model result)
+- Task: self-supervised masked nucleotide prediction (no species, gene or frame label ever given). 15% of
+  positions chosen one by one at random; of those, 80% replaced by a mask token, 10% by a random letter, 10% left
+  as is (so the model also works on intact DNA, which is what probing will feed it). Loss: cross-entropy on the
+  chosen positions only.
+- Why single random positions and not codons or spans: masking whole codons would line the gaps up with codon
+  boundaries and give the reading frame away for free. Spans placed at random (2, 3 letters, off-frame) would not
+  leak the frame and would make the task harder, but they make it much harder to say what context the model had
+  for each prediction. The choice is made for interpretability, the purpose of the study; spans are left for
+  later work. By chance about 1 in 7 masked letters has a masked neighbour anyway.
+- Model: transformer encoder, 8 layers (depth sets the resolution of the abstraction ladder: 4 would squeeze the
+  rungs, 16 would be harder to train on 16 Mnt), width 256, 8 heads, feed-forward 1024, pre-layer-norm, rotary
+  position encoding (relative distances only: windows start anywhere, so absolute position says nothing about the
+  frame, while relative distances let the period of 3 be discovered). One token per nucleotide. About 6.3 M
+  parameters.
+- Data: 512-nt windows from the CDS of the 11 training species and the 886 training families; each window picks a
+  species uniformly (balanced), then a gene with probability proportional to length, then a uniform start.
+  Harmonised arm: the codons covering the window are redrawn each epoch (DECISIONS 13).
+- Selection of the final model: lowest validation loss (fixed windows from the 221 validation families of the
+  training species), checked every epoch; early stop when it has not improved for 10 epochs.
+- Seeds: 3 per arm (6 trainings). The untrained model of each seed (step 0) is the random-weights control.
+- Checkpoints at steps 0, 250, 500, 1k, 2k, 4k, 8k, 16k, 32k (doubling, since learning is fastest at the start),
+  plus the best and the last: they give the order in which notions appear during training (the "time" side of
+  the abstraction kinetics), and a safety against memorisation.
+- Diagnostic logged during training: validation accuracy at codon positions 1, 2 and 3 separately (the frame is
+  known for validation genes); the model never sees it.
+- Optimisation: AdamW (betas 0.9/0.98, weight decay 0.01 on weight matrices only), learning rate 5e-4 with 1,000
+  warm-up steps then cosine decay to 10%, batch 64 windows, gradient clipping at 1.0, fp16 mixed precision on GPU.
+  The schedule length is fixed at the first launch and kept on resume. Standard values for a small BERT-like model,
+  not tuned; the first short trial on Kaggle checks that the loss falls.
+- Code checks before any real training (src/model.py, data.py, train.py): the genetic code in data.py equals
+  Biopython's; harmonised windows never change the protein (500 genes and windows); rotary scores depend only on
+  the distance between tokens; padding does not change the outputs at real positions; masking gives 15% of
+  positions, split 80/10/10; items are identical for the same (seed, epoch, index) and differ across epochs;
+  species are sampled evenly; a run killed after 2 epochs and resumed gives exactly the same learning rates and
+  validation losses as an uninterrupted run.
