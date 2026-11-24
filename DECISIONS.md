@@ -226,3 +226,24 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   genes, like cytochrome c. Good for orthology and for transfer to the focal gene; conclusions may not extend to
   fast-evolving or lineage-specific genes. In such conserved genes, differences between close species sit mostly
   at synonymous sites, which makes the codon-harmonised arm essential.
+
+## 12. Block 3a-5: species held out of training (2026-11-24, before any model result)
+- Held out: yeast and pombe (extrapolation: no fungus in training), honeybee and tomato (interpolation: a close
+  relative stays in training). Training species (11): human, mouse, chicken, zebrafish, ciona, drosophila,
+  nematostella, arabidopsis, soybean, maize, moss.
+- Honeybee: a natural experiment. Its closest relative in the set, drosophila (335 Mya), has the opposite
+  composition (corpus GC3 0.17 vs 0.67, the largest gap in the set). Composition says "far", phylogeny says
+  "near". Drosophila stays in training (original core, better annotation).
+- Tomato: maize was considered (largest composition contrast with its nearest training relatives, 0.11-0.14) but
+  it is the only monocot, made mandatory in V4 for that reason; holding it out would leave training without any
+  monocot. Between soybean and tomato the composition contrast is negligible either way (0.006 vs 0.03); tomato
+  keeps two rosids (arabidopsis, soybean) in training and tests placement of an asterid at 124 Mya.
+- Expectations, written before any result (each is one line of evidence, not a proof on its own):
+  1. tomato lands nearer arabidopsis and soybean than the other species;
+  2. honeybee lands nearer drosophila than its composition alone would predict;
+  3. the two fungi land nearer the animals (1164 Mya) than the plants (1516 Mya), although their composition
+     (corpus GC3 0.32-0.38) is closest to plants (tomato 0.38, arabidopsis 0.41) and ciona (0.37); and the two
+     fungi land nearer each other than either does to any training species. A third outcome, fungi in an empty
+     region of the representation, is also informative (link with the out-of-distribution question).
+- These tests are read together with the harmonised arm, synonymous recoding and partial Mantel: each line has its
+  own weakness, and a conclusion is drawn only where they agree.
