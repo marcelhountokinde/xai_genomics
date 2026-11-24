@@ -247,3 +247,50 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
      region of the representation, is also informative (link with the out-of-distribution question).
 - These tests are read together with the harmonised arm, synonymous recoding and partial Mantel: each line has its
   own weakness, and a conclusion is drawn only where they agree.
+
+## 13. Block 3a-6: codon-harmonised arm and train/validation split (2026-11-24, before any model result)
+- Harmonised arm, option A (chosen over B = a table averaged over the 11 training species, and C = one fixed codon
+  per amino acid): every codon is redrawn uniformly among its synonyms in the standard genetic code, the same table
+  for every species. Reasons: neutral (resembles no species' habits), defined by the genetic code alone (does not
+  depend on which species are in training), no weighting choice to make. B would also be artificial: it matches
+  single-codon frequencies only, not the habits between neighbouring codons (e.g. CpG avoidance across codon
+  boundaries), and averages AT-rich and GC-rich species into a species that does not exist. C was rejected because
+  the third position would become fully predictable, emptying much of the masked-prediction task.
+- Details: the first codon is kept as it is (the start; ATG in nearly all CDS); the stop codon is redrawn among
+  TAA, TAG, TGA. Codons are redrawn at every epoch (fixed seed per epoch, so runs are reproducible), so the model
+  cannot memorise one random spelling per gene. Every harmonised CDS must translate into exactly the same protein.
+- Known cost: harmonised DNA has statistics no real genome has (e.g. more CpG than vertebrates). Differences
+  between the two arms may partly reflect "harmonised DNA looks different", not only "no species habits"; to keep
+  in mind when comparing arms.
+- Check before training (src/harmonize.py): GC3 per species, natural vs one harmonised draw vs the expected
+  harmonised GC3 (the average over all possible draws, a function of the protein only, verified by simulation),
+  and the Mantel test of expected harmonised |dGC3| vs divergence. Expectation: the spread of species GC3 (0.17 to
+  0.67 naturally) collapses to a narrow band; what remains comes from amino-acid composition, i.e. from the
+  proteins, which is allowed. Spearman uses ranks only, so a tiny spread can still give a sizeable rho: rho is read
+  together with the spread, never alone.
+- Split: by whole family (every species' copy of a family on the same side), 80% training / 20% validation,
+  random with seed 20261124 (src/split_families.py). Splitting by sequence would leak: a model that saw gene X in
+  one species is helped on gene X in any other. Validation families serve to monitor training, to train and test
+  the probes, and to repeat the phylogeny tests gene by gene. For the 4 held-out species, validation families give
+  sequences whose species and gene were both unseen.
+- Result of the check (2026-11-24): 15,615 corpus CDS harmonised, protein changed in 0; 2 CDS start with a codon
+  other than ATG (kept). Species GC3 spread: natural 0.172-0.666 (sd 0.124), harmonised 0.504-0.512 (sd 0.002),
+  expected 0.505-0.511 (sd 0.002): about 60 times smaller. Mantel of expected harmonised |dGC3| vs divergence:
+  all 15 +0.128 (p 0.088), animals +0.498 (p 0.035), plants +0.801 (p 0.033, exact). The tiny residual
+  differences, fixed by amino-acid composition alone, are still ordered like the phylogeny.
+- Split result: 1,107 families -> 886 training, 221 validation. Training set: 9,366 sequences, 16.15 Mnt,
+  11 species (per species 1.25 Mnt for zebrafish to 1.57 Mnt for moss; balanced sampling in block 3b).
+
+## 14. Baselines for the probing analyses (block 3c), decided 2026-11-24 before any model result
+- Why: section 13 showed that amino-acid composition alone is ordered like the phylogeny (expected harmonised GC3,
+  plants rho +0.80). A model that "just counts" letters or amino acids could therefore look phylogenetic. Every
+  layer-wise phylogeny result is compared with simple, model-free baselines computed on the same sequences:
+  - natural arm: nucleotide composition (GC, GC3), codon usage (61 sense codons), nucleotide k-mer spectra
+    (k = 1 to 4);
+  - both arms: amino-acid composition (20 frequencies) and dipeptide composition (400);
+  - a model with the same architecture and random, untrained weights.
+- Reading: a layer shows something beyond counting only if (a) its Mantel correlation with divergence exceeds the
+  best baseline's, and (b) the partial Mantel controlling for that baseline's distances stays positive. The layer
+  where the model first goes beyond the baselines is a direct measure for the abstraction ladder.
+- The held-out species tests (section 12) answer a different question (composition vs phylogeny, generalisation
+  to unseen species) and do not replace these baselines.

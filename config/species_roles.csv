@@ -1,0 +1,16 @@
+key,role
+mouse,train
+chicken,train
+zebrafish,train
+ciona,train
+drosophila,train
+honeybee,heldout
+nematostella,train
+yeast,heldout
+pombe,heldout
+human,train
+arabidopsis,train
+tomato,heldout
+soybean,train
+maize,train
+moss,train

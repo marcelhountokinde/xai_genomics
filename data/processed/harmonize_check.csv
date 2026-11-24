@@ -1,0 +1,16 @@
+key,group,gc3_natural,gc3_harmonised,gc3_expected
+mouse,animal,0.5754,0.5111,0.5103
+chicken,animal,0.5631,0.5101,0.5102
+zebrafish,animal,0.5604,0.5119,0.5109
+ciona,animal,0.3729,0.5086,0.5095
+drosophila,animal,0.6662,0.5095,0.5087
+honeybee,animal,0.1722,0.5053,0.5048
+nematostella,animal,0.4581,0.5095,0.5097
+yeast,fungus,0.3833,0.5044,0.5049
+pombe,fungus,0.3216,0.5055,0.506
+human,animal,0.5476,0.5092,0.51
+arabidopsis,plant,0.4085,0.509,0.509
+tomato,plant,0.3831,0.5076,0.5088
+soybean,plant,0.4145,0.5076,0.5089
+maize,plant,0.5241,0.5101,0.5098
+moss,plant,0.4772,0.5111,0.5106
