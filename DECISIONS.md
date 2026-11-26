@@ -331,3 +331,86 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   positions, split 80/10/10; items are identical for the same (seed, epoch, index) and differ across epochs;
   species are sampled evenly; a run killed after 2 epochs and resumed gives exactly the same learning rates and
   validation losses as an uninterrupted run.
+- Training budget (fixed 2026-11-24 after the Kaggle trial, before any real run): at most 60 epochs per run
+  (about 30k steps, about 3 h on one Kaggle GPU), patience 10, the same for all 6 runs. Trial of 1,500 steps:
+  validation loss 1.2794 -> 1.2259, about 88k tokens/s, 183 s per epoch of 493 steps (31,545 windows); md5 of the
+  corpus table on Kaggle equal to the local one (2532d705...). The trial only checks that the code runs and the
+  loss falls; it is not a result. With 60 epochs (29,580 steps) the 32k checkpoint is never reached: the last
+  doubling checkpoint is 16k, and the end of training is covered by best and last.
+- Round 1 (seed 1, Kaggle, 2026-11-24/25): both runs used the full 60 epochs; early stopping never triggered, and
+  the validation loss improved by under 0.002 over the last 10 epochs (near convergence at the end of the
+  schedule). Natural: validation loss 1.2794 -> 1.1850 (best at epoch 59), accuracy 0.462 (codon positions
+  1/2/3: 0.454/0.470/0.463); held-out species 1.1951. Harmonised: 1.3151 -> 1.2455 (best at epoch 55), accuracy
+  0.409 (0.418/0.457/0.352); held-out species 1.2442. Train and validation losses stay within 0.004 in both arms
+  (no sign of memorisation). The losses of the two arms are not comparable as quality: harmonised DNA has more
+  irreducible randomness at third positions by construction.
+
+## 16. Block 3c: from activations to distances between species (decided 2026-11-26, before any analysis of model internals)
+- Input: the 221 validation families only (never seen in training, by any model). Each gene is read whole,
+  in overlapping 512-nt windows placed deterministically; each nucleotide keeps its state from the window where it
+  is farthest from an edge (most context).
+- One vector per gene and layer: the mean of the per-nucleotide states (256 numbers) over the whole gene.
+  Layers 0 (embedding) to 8. Note: at layer 0 each letter has the same vector wherever it stands, so the mean is
+  a fixed function of the nucleotide counts: layer 0 holds overall composition (GC) and nothing positional (not GC3,
+  which needs the reading frame). The ladder therefore starts at "counting letters" by construction.
+- Secondary variant: three means per gene, one per codon position (the frame is known to us at analysis time, never
+  given to the model), concatenated. It shows whether species differences sit at third positions; it is not the main
+  analysis because it injects information from outside the model.
+- Distance between two species = median, over families, of the distance between their two genes of that family.
+  Each family also gives its own species matrix, so every test can be repeated gene by gene.
+- Which families: in each test, only the families present in every species of that test, so that every pair of
+  species is compared on exactly the same genes. Why: distant species share fewer families (genes are lost over
+  time), so letting each pair use its own shared families would tie the family set to the phylogeny being measured.
+  Counts among the 221 validation families: 80 complete in all 15 species, 143 in the 8 animals, 212 in the
+  5 plants. Cost: fewer and even more conserved families (section 11).
+- Sensitivity analysis: all families shared by each pair. Same conclusion in both: robust; different: report both.
+- Probes (decided 2026-11-26): linear (multinomial logistic regression on standardised states, L2 penalty chosen
+  inside the training folds only). A linear probe can only read what the model has already laid out along straight
+  boundaries; a more powerful probe could untangle the information itself, which would flatten the differences
+  between layers. Three questions: codon position of each letter (frame), amino acid of the codon each letter
+  belongs to (20 + stop), and lineage (animal vs plant, one vector per gene, the mean of the geometry analysis).
+  Letter-level probes are trained on the 11 training species and tested on them and, separately, on the 4 held-out
+  species. 5-fold cross-validation by family over the 221 validation families (a probe is never tested on families it
+  was trained on). About 200,000 letters per layer and checkpoint, the same number per species, fixed seed (storing
+  every letter would take about 2.6 TB; the probe test sets keep about 40,000 letters, so sampling noise is near
+  +-0.25%, small against gene-to-gene variation, which the fold spread measures). The stop class is rare (about one
+  codon per gene) and its estimate is the noisiest. Grid: layers 0-8 x checkpoints 0, 250, 500, 1k, 2k, 4k, 8k, 16k
+  and best x 6 models. Reference points: the same probe at layer 0 (one letter alone: the floor), the untrained
+  model (step 0), and for amino acids the always-most-frequent answer. Lineage probe: trained on the training
+  species, tested on honeybee and tomato; for the fungi (neither class) we report what it answers and how confident
+  it is (link with the out-of-distribution question). Probes are correlational: readable does not mean used; that is
+  stage B's job.
+- One extraction pass per checkpoint gives both the per-gene means (all letters) and the sampled letters with
+  their labels; every analysis then runs on the saved files.
+- Unsupervised exploration: principal component maps of the per-gene vectors, per layer, labelled exploratory and
+  descriptive only. Conclusions come from the tests fixed in advance, never from these pictures.
+- Which DNA each model reads (decided 2026-11-26): 2 models x 2 inputs.
+  (1) natural model on natural DNA and (2) harmonised model on harmonised DNA: the main analyses, each model reading
+  the kind of DNA it was trained on. If both track the tree beyond their baselines, an evolutionary signal exists
+  without codon habits (carried by the proteins); if only (1) does, the signal came from codon habits.
+  (3) natural model on harmonised DNA: the synonymous-recoding control (section 6), same model, input recoded.
+  Its weakness is that the input is unfamiliar to the model, so a collapse could mean confusion rather than reliance
+  on codon habits. Confusion is measured directly: masked-letter accuracy at codon positions 1 and 2, which
+  recoding barely changes (only 6-codon amino acids, Leu, Arg, Ser, can change their first letter). A collapse
+  without confusion, while (2) still tracks the tree, would mean the natural model took the codon-habit shortcut
+  although a protein-level signal was available.
+  (4) harmonised model on natural DNA: computed (cheap), secondary, no main conclusion drawn from it.
+  Harmonised input: one draw with a fixed seed; check that a second draw gives nearly the same distance matrix.
+  Baselines are always computed on the same DNA the model reads (with the wrong input the bar is at the wrong height:
+  plants, natural GC3 +0.42 vs expected harmonised GC3 +0.80). Probe labels (codon position, amino acid) are the same
+  for both inputs, since recoding never changes the protein.
+- Extraction details (src/extract.py, decided 2026-11-26 before running it): windows of 512 nt with a stride of
+  256. Probe letters: 13,334 per species in all 15 species (200,010), sampled once with seed 20261126 and reused
+  for every model, checkpoint and input; folds: validation families shuffled with seed 20261128, fold = rank mod 5.
+  Harmonised validation genes: draw 1 seed 20261126, draw 2 seed 20261127 (per gene: the seed plus the corpus row).
+  The full checkpoint ladder (0, 250 ... 16k, best) is run for cases 1 and 2; cases 3 and 4 and the second draw at
+  the best checkpoint only (they are controls, not kinetics). Second draw: means only. Per-codon-position means are
+  stored for checkpoints 0 and best only. For every probed condition, masked-letter accuracy per codon position on
+  the fixed validation windows of that input is also recorded (the confusion measure of case 3).
+- Code checks (fake corpus, random small models): every nucleotide owned by exactly one window, the one where it
+  is farthest from an edge; per-gene means equal a direct window-by-window computation (relative error 4e-4, from
+  float16 storage); the layer-0 mean equals composition x embeddings; labels equal the translation of the CDS;
+  recoded genes keep the protein; the layer-0 probe equals the "most frequent answer for this letter" rule computed
+  from labels alone (codon position 0.341 vs 0.341, amino acid 0.174 vs 0.174); the probe fit matches
+  scikit-learn (0.447 vs 0.447); a rerun skips finished conditions.
+- Still to decide: the distance metric.
