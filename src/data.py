@@ -13,7 +13,6 @@ Each item also carries the codon position (0, 1, 2) of every nucleotide, used on
 """
 from __future__ import annotations
 
-import gzip
 from dataclasses import dataclass
 
 import numpy as np
@@ -90,8 +89,7 @@ class Corpus:
 
     @classmethod
     def load(cls, path: str) -> "Corpus":
-        with gzip.open(path, "rt") as f:
-            table = pd.read_csv(f, sep="\t")
+        table = pd.read_csv(path, sep="\t", compression="infer")   # .tsv.gz or .tsv (Kaggle unpacks uploads)
         seqs = [encode(s) for s in table["cds"]]
         return cls(table.drop(columns="cds").reset_index(drop=True), seqs)
 

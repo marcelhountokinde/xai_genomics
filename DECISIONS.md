@@ -344,6 +344,12 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   0.409 (0.418/0.457/0.352); held-out species 1.2442. Train and validation losses stay within 0.004 in both arms
   (no sign of memorisation). The losses of the two arms are not comparable as quality: harmonised DNA has more
   irreducible randomness at third positions by construction.
+- Rounds 2 and 3 (seeds 2 and 3, 2026-11-25/26): same behaviour, all 60 epochs used. Best validation loss
+  (epoch), accuracy at codon positions 1/2/3, held-out species loss:
+  natural s2 1.1860 (58), 0.453/0.469/0.462, 1.1956; natural s3 1.1846 (58), 0.454/0.471/0.464, 1.1947;
+  harmonised s2 1.2472 (57), 0.416/0.455/0.353, 1.2459; harmonised s3 1.2469 (55), 0.417/0.456/0.354, 1.2445.
+  Across the 3 seeds the best losses span 0.0014 (natural) and 0.0017 (harmonised): performance does not depend on
+  the initialisation. Whether the internal representations agree across seeds is a block 3c question.
 
 ## 16. Block 3c: from activations to distances between species (decided 2026-11-26, before any analysis of model internals)
 - Input: the 221 validation families only (never seen in training, by any model). Each gene is read whole,
