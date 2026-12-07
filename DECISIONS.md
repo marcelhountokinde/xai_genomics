@@ -645,3 +645,29 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   counts as made by the model only if the same pair and orientation is not a switch at layer 0.
 - Code checks (fake models, real parent sequences): shares 0 and 1 equal the parents exactly; every chimera has a
   length multiple of 3 and no internal stop; harmonised chimeras keep the protein of the natural ones.
+- Results (2026-12-07, results/chimeras/summary.txt; 6 models = 3 seeds x 2 orientations per arm and pair).
+  Shape: no switch anywhere (no model, pair, orientation or layer); every curve is a glide or intermediate (largest
+  step between 20% and 50% of the path). By the rule (all 3 seeds, both orientations), the glides are: natural arm,
+  ciona x nematostella at layers 5-6 and drosophila x maize at layers 0-1; harmonised arm, drosophila x maize at
+  layer 0, zebrafish x soybean at layer 1, human x drosophila at layers 2-3. Everything else is mixed between glide
+  and intermediate. All routes were long enough to be read.
+  Empty zone: frequent but not specific to animal x plant chimeras. The controls show it as often or more
+  (harmonised ciona x nematostella 6/6 at layers 3, 5, 7, 8; human x drosophila 6/6 at layers 3, 4, 7; natural
+  human x drosophila 4-5/6 at layers 4-8) as the animal x plant pairs (natural human x arabidopsis 5/6 at layer 7,
+  drosophila x maize 4-5/6 at layers 6-8; zebrafish x soybean at most 3/6). So falling outside the real genes is
+  caused by being a chimera (the junction), not by mixing two kingdoms.
+  Lineage probe confidence at 30-70% plant: natural models 0.75-0.99, including the animal x animal controls
+  (ciona x nematostella 0.93-0.99 at layers 2-6); harmonised models 0.57-0.85. A linear readout through a softmax
+  saturates even when the geometry is graded, so this confidence is not by itself evidence of a decision inside the
+  model; the probe curve against the share is to be inspected (points.csv).
+  Reading: the model does not represent "animal vs plant" as a categorical boundary that chimeras cross at a share;
+  mixtures move gradually, and their oddness comes from being chimeric rather than from crossing kingdoms. This is
+  consistent with the block 3c finding that the species geometry follows composition (gradual under mixing).
+- Description of the lineage probe on the chimeras (points.csv; descriptive, not a test). The probe, trained on corpus
+  genes, does not transfer reliably to cytochrome c (a gene it never saw): natural models, mean over layers, P(plant)
+  of the pure parents is 0.38 (arabidopsis), 0.45 (soybean), 0.47 (maize), and 0.84 for zebrafish, an animal called
+  plant (0.85 at layer 8). Where it reads both parents correctly (natural, layer 8: human 0.01 -> arabidopsis 0.91;
+  drosophila 0.00 -> maize 0.77), P(plant) rises with the plant share, steeper than the geometry (largest step about
+  a third of the change, e.g. human x arabidopsis 0.52 -> 0.83 between 50% and 60%) but below the switch threshold.
+  For the animal x animal controls it stays near "animal" (P(plant) 0.00-0.30): the high confidence reported above is
+  the correct answer there, not a forced one. Harmonised models: flatter curves (0.2-0.7).
