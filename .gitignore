@@ -3,3 +3,5 @@ data/raw/genomes/*/
 data/interim/
 data/interim/
 runs/
+
+results/
