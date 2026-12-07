@@ -565,3 +565,29 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   erasing, the erased components equal the mean and the other components are unchanged (difference < 1e-6); random
   control bases are perpendicular to the erased subspace (< 1e-6); on a planted signal (3 classes carried by 3 of 64
   directions), the procedure reaches the floor in 4 rounds (8 dimensions) and leaves the other directions untouched.
+- POST HOC amendment (2026-12-07, after the trial on natural_s1 at layer 5, before the full run). Trial results:
+  the frame erasure stopped at the 30-round limit (60 dimensions) with the probe still at 0.49 (floor 0.38);
+  the amino-acid erasure stopped at 120 dimensions with the probe at 0.51 (floor 0.18): both incomplete, so by the
+  rule nothing of the trial counts. Separate probes after the erasure still read the frame at 0.78 on visible
+  letters and 0.91 on masked letters: the frame is held in different directions at visible and masked positions,
+  and a single probe on the stacked versions only found what the two share (a flaw of the method, revealed by the
+  rebuild check). Observed but not counted: the incomplete frame erasure lowered accuracy at codon positions 1/2/3
+  by 4.6/5.1/2.3 points against at most 0.8/1.0/0.9 for the 20 random draws; the amino-acid erasure lowered it
+  less (0.8-1.6) than 120 random directions (5-6).
+  Changes:
+  (a) each round trains two probes, one on visible and one on masked letters, and erases the directions of both;
+      the stop rule uses these separate probes (each version at most 0.01 above its floor);
+  (b) dose-response reading (as in Elazar et al., their figure 2): the erased directions are kept in the order they
+      were found, and masked-letter accuracy is measured after erasing the first 8, 16, 32, 64, 96 and 128 of them
+      (and all of them), each against 20 random draws of the same number of directions, perpendicular to the whole
+      erased subspace when there is room. New reading rule: the model uses the frame at layer 5 if, at every dose,
+      the targeted drop at a codon position is larger than all 20 random drops, in all 3 seeds. This reading does
+      not need a complete erasure; completeness is still reported. The predictions above are judged at the largest
+      common dose;
+  (c) layer 5 only (the trial took 12 minutes for one layer; all layers would take over 5 hours); limits raised to
+      64 rounds, still at most 128 erased dimensions.
+  Limit: if the frame occupies a large part of the 256 dimensions, it may not be erasable without destroying the
+  model; comparing targeted and random erasures at equal doses is the answer to that.
+  Code checks of the amendment: on a planted signal where visible and masked versions hold the label in different
+  directions (3 + 3 of 64), the two-probe procedure reaches both floors in 4 rounds; doses count erased dimensions
+  (ordered Gram-Schmidt basis, same span as the full erased subspace).

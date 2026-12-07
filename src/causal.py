@@ -3,15 +3,18 @@ causal.py -- stage B: erase the reading frame (or the amino acid) from one layer
 predicts masked letters worse (DECISIONS 19).
 
     python causal.py --data xai_corpus_v1.tsv --runs runs --out causal
-    python causal.py ... --models natural_s1 --layers 5          # a quick trial
+    python causal.py ... --models natural_s1                    # a quick trial on one model
 
+Default: layer 5 only, the dose-response design of the post hoc amendment of DECISIONS 19.
 For every model (best checkpoint):
  1. one pass over the validation genes gives the states of the sampled letters of the 11 training species at every
     layer (folds 0-2 of the validation families: the "find" set);
  2. at each layer, iterative nullspace projection finds the subspace where the codon position (then, separately, the
-    amino acid) is linearly readable: probe trained on folds 0-1, stop rule tested on fold 2;
- 3. masked-letter accuracy on the fixed validation windows of folds 3-4 (the "measure" set): intact, with that
-    subspace set to its mean value at that layer, and with as many random perpendicular directions erased;
+    amino acid) is linearly readable, one probe for visible and one for masked letters per round: probes trained
+    on folds 0-1, stop rule tested on fold 2;
+ 3. masked-letter accuracy on the fixed validation windows of folds 3-4 (the "measure" set): intact, then after
+    erasing the first 8, 16, 32, 64, 96, 128 (and all) directions found, each against 20 draws of as many random
+    directions perpendicular to the erased subspace;
  4. at the main layer, the probes are trained again at the later layers of the erased model (is it rebuilt?).
 
 Writes into --out: inlp.csv, mlm.csv, rebuild.csv, done.txt.
@@ -36,7 +39,8 @@ from train import evaluate
 
 FIND_FOLDS, PROBE_TEST_FOLD, MEASURE_FOLDS = (0, 1, 2), 2, (3, 4)
 LAM = 1e-4
-MAX_ROUNDS, MAX_DIMS, TOL = 30, 128, 0.01
+MAX_ROUNDS, MAX_DIMS, TOL = 64, 128, 0.01
+DOSES = [8, 16, 32, 64, 96, 128]
 EVAL_SEED = 12345                                     # the same windows and masks as the validation set of training
 
 
@@ -81,16 +85,34 @@ def orthonormal(d: torch.Tensor) -> torch.Tensor:
     return u[:, s > 1e-6 * s.max()]
 
 
+def ordered_basis(d: torch.Tensor) -> torch.Tensor:
+    """Gram-Schmidt in the order the directions were found, dropping dependent ones: the first k columns span the
+    first erased dimensions, so a dose of k means k dimensions."""
+    cols = []
+    for j in range(d.shape[1]):
+        v = d[:, j].clone()
+        for c in cols:
+            v -= (c @ v) * c
+        for c in cols:                                # second pass for numerical stability
+            v -= (c @ v) * c
+        n = v.norm()
+        if n > 1e-6 * d[:, j].norm().clamp(min=1e-12):
+            cols.append(v / n)
+    return torch.stack(cols, 1) if cols else d[:, :0]
+
+
 def erase_states(x, q, mu):
     return x - ((x - mu) @ q) @ q.T
 
 
-def probe_dirs(x_tr, y, n_cls):
-    """Probe on standardised states; its directions mapped back to the raw space, centred over classes."""
+def probe_fit(x_tr, y_tr, x_te, y_te, n_cls):
+    """Probe on standardised states: test accuracy, and its directions mapped back to the raw space, centred over
+    classes (the directions a linear reader uses)."""
     mu, sd = x_tr.mean(0), x_tr.std(0).clamp(min=1e-6)
-    w, _ = fit_logreg((x_tr - mu) / sd, y, n_cls, LAM)
+    w, b = fit_logreg((x_tr - mu) / sd, y_tr, n_cls, LAM)
+    acc = float(((((x_te - mu) / sd) @ w + b).argmax(1) == y_te).float().mean())
     w = w / sd[:, None]
-    return w - w.mean(1, keepdim=True)
+    return acc, w - w.mean(1, keepdim=True)
 
 
 def probe_acc(x_tr, y_tr, x_te, y_te, n_cls) -> float:
@@ -105,42 +127,43 @@ def letter_floor(letters_tr: pd.DataFrame, letters_te: pd.DataFrame, col: str) -
 
 
 def inlp(x, y, tr, te, n_cls, versions):
-    """Iterative nullspace projection on the states of both versions (letter visible / letter masked) together.
-    versions: list of (boolean row mask, floor). Stops when the new probe is within TOL of the floor on every
-    version (probe-test rows). Returns the orthonormal erased basis, the mean, the per-round log and completeness."""
+    """Iterative nullspace projection. Each round trains one probe per version (letter visible / letter masked)
+    on the erased states and adds the directions of both. Stops when every version's probe is within TOL of its
+    floor on the probe-test rows, or at the limits. Returns the directions in the order found, the orthonormal
+    erased basis, the mean, the per-round log and completeness."""
     mu = x.mean(0)
     dirs = torch.zeros(x.shape[1], 0, device=x.device)
     q = dirs
     log = []
     complete = False
-    trt, tet = torch.from_numpy(tr).to(x.device), torch.from_numpy(te).to(x.device)
     for r in range(MAX_ROUNDS + 1):
         xe = erase_states(x, q, mu) if q.shape[1] else x
-        a, b = standardise(xe[trt], xe[tet])
-        wb = fit_logreg(a, y[trt], n_cls, LAM)
-        hit = ((b @ wb[0] + wb[1]).argmax(1) == y[tet]).float()
         row = dict(round=r, dims=int(q.shape[1]))
-        ok = True
+        ok, new = True, []
         for name, (vmask, floor) in versions.items():
-            acc = float(hit[torch.from_numpy(vmask[te]).to(x.device)].mean())
+            a = torch.from_numpy(tr & vmask).to(x.device)
+            b = torch.from_numpy(te & vmask).to(x.device)
+            acc, w = probe_fit(xe[a], y[a], xe[b], y[b], n_cls)
             row.update({f"probe_acc_{name}": acc, f"floor_{name}": floor})
             ok &= acc <= floor + TOL
+            new.append(w)
         log.append(row)
         if ok:
             complete = True
             break
-        if r == MAX_ROUNDS or q.shape[1] + n_cls - 1 > MAX_DIMS:
+        if r == MAX_ROUNDS or q.shape[1] + len(versions) * (n_cls - 1) > MAX_DIMS:
             break
-        dirs = torch.cat([dirs, probe_dirs(xe[trt], y[trt], n_cls)], 1)
+        dirs = torch.cat([dirs, *new], 1)
         q = orthonormal(dirs)
-    return q, mu, log, complete
+    return dirs, q, mu, log, complete
 
 
-def random_basis(q: torch.Tensor, rng: torch.Generator) -> torch.Tensor:
-    d, k = q.shape
-    g = torch.randn(d, k, generator=rng).to(q.device)
-    if 2 * k <= d:                                    # perpendicular to the erased subspace when there is room
-        g = g - q @ (q.T @ g)
+def random_basis(avoid: torch.Tensor, k: int, rng: torch.Generator) -> torch.Tensor:
+    """k random orthonormal directions, perpendicular to `avoid` when there is room for it."""
+    d = avoid.shape[0]
+    g = torch.randn(d, k, generator=rng).to(avoid.device)
+    if avoid.shape[1] + k <= d:
+        g = g - avoid @ (avoid.T @ g)
     return orthonormal(g)[:, :k]
 
 
@@ -151,10 +174,10 @@ def main() -> int:
     ap.add_argument("--runs", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--models", nargs="*")
-    ap.add_argument("--layers", nargs="*", type=int, default=[1, 2, 3, 4, 5, 6, 7])
+    ap.add_argument("--layers", nargs="*", type=int, default=[5])
     ap.add_argument("--main-layer", type=int, default=5)
     ap.add_argument("--n-random-main", type=int, default=20)
-    ap.add_argument("--n-random-other", type=int, default=5)
+    ap.add_argument("--n-random-other", type=int, default=5)      # layers other than the main one
     ap.add_argument("--letters-per-species", type=int, default=13334)
     ap.add_argument("--batch", type=int, default=64)
     args = ap.parse_args()
@@ -218,24 +241,33 @@ def main() -> int:
             return rows
 
         inlp_rows, mlm_rows, rebuild_rows = [], [], []
-        mlm_rows += measure_mlm(model, layer=-1, target="none", condition="intact", draw=-1, dims=0)
+        mlm_rows += measure_mlm(model, layer=-1, target="none", condition="intact", dose=0, draw=-1, dims=0,
+                                complete=True)
         for layer in args.layers:
             x = states[:, layer].float()
             subspaces = {}
             for target, (y_np, n_cls, _) in labels.items():
                 y = torch.from_numpy(np.array(np.r_[y_np, y_np], dtype=np.int64)).to(device)
                 versions = {"visible": (vis, floors[target]), "masked": (~vis, floors_masked[target])}
-                q, mu, log, complete = inlp(x, y, tr2, te2, n_cls, versions)
+                dirs, q, mu, log, complete = inlp(x, y, tr2, te2, n_cls, versions)
                 subspaces[target] = (q, mu)
                 inlp_rows += [dict(base, layer=layer, target=target, complete=complete, **r) for r in log]
-                mlm_rows += measure_mlm(Erased(model, layer, q, mu), layer=layer, target=target,
-                                        condition="targeted", draw=-1, dims=int(q.shape[1]))
                 gen = torch.Generator().manual_seed(1000 * layer + (0 if target == "codon_pos" else 1))
                 n_rand = args.n_random_main if layer == args.main_layer else args.n_random_other
-                for d in range(n_rand):
-                    qr = random_basis(q, gen)
-                    mlm_rows += measure_mlm(Erased(model, layer, qr, mu), layer=layer, target=target,
-                                            condition="random", draw=d, dims=int(qr.shape[1]))
+                qo = ordered_basis(dirs)                   # erased dimensions in the order found
+                doses = sorted({k for k in DOSES if k <= qo.shape[1]} | {int(qo.shape[1])})
+                for dose in doses:
+                    if dose == 0:
+                        continue
+                    qk = qo[:, :dose]
+                    k = dose
+                    mlm_rows += measure_mlm(Erased(model, layer, qk, mu), layer=layer, target=target,
+                                            condition="targeted", dose=dose, draw=-1, dims=k, complete=complete)
+                    for d in range(n_rand):
+                        qr = random_basis(q, k, gen)
+                        mlm_rows += measure_mlm(Erased(model, layer, qr, mu), layer=layer, target=target,
+                                                condition="random", dose=dose, draw=d, dims=int(qr.shape[1]),
+                                                complete=complete)
             # cross checks at this layer: each target's probe after erasing the other, on both versions
             def probe_rows(xs, erased, probe_layer):
                 rows = []
