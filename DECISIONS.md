@@ -516,3 +516,52 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   0.64-0.69 at layers 1-6 and 0.73-0.74 at layers 7-8; untrained 0.29 at layer 0 and 0.66-0.68 at layers 1-8. So
   the fungi answer is not attributable to learning (at most +0.06 at layers 7-8), although the trained model is
   more confident (0.90 vs 0.75). Harmonised DNA: balanced accuracy 0.59-0.70, untrained 0.59-0.62.
+
+## 19. Stage B: does the model use the reading frame it encodes? (decided 2026-12-07, before any causal result)
+- Question: the codon position is linearly readable from layer 5 (0.995 natural, 0.999 harmonised; section 17).
+  Readable does not mean used. Erase it and measure whether the model predicts masked letters worse.
+- Method: iterative nullspace projection (INLP; Ravfogel et al., "Null It Out", arXiv 2004.07667; its use as a
+  causal test is "amnesic probing", Elazar et al., to check in the literature). A linear probe (multinomial
+  logistic regression, standardised inputs, fixed L2 1e-4) reads the codon position at the chosen layer; its
+  directions (weights mapped back to the unstandardised space, centred over classes) are added to the erased
+  subspace; a new probe is trained on the erased states; repeat. The erased subspace is re-orthonormalised from all
+  directions at each round (numerically equivalent to the paper's Ben-Israel formula). Erasing sets the component of
+  every state in that subspace to its mean value (mean over the letters used to find the directions), so the other
+  components are untouched and the erased ones stay at a typical value.
+- Stop rule: when the new probe, tested on families it was not trained on, is at most 0.01 above the floor
+  ("most frequent position for this letter", computed on the same letters); at most 30 rounds and at most 128 erased
+  dimensions (half the space). If the rule is not reached, the erasure is reported as incomplete.
+- Families: validation folds 0-2 find the directions (probe trained on folds 0-1, stop rule tested on fold 2);
+  folds 3-4 are used for every measurement. Letters from the 11 training species (the same sampled letters as
+  section 16).
+- Measurement: masked-letter loss and accuracy per codon position on the fixed validation windows (seed 12345,
+  same masks as in training) of the measurement families, training species and, separately, held-out species,
+  in three situations: intact; frame erased at the layer; the same number of random directions erased, drawn at
+  random then made perpendicular to the frame subspace (they cannot carry it), 20 draws at the main layer, 5 at the
+  others. The same is done for the amino-acid directions (20 + stop classes), with their own random control.
+- Layers: main layer 5 (the first where the frame is complete, with 3 layers left that could use it); layers 1-7
+  described. Models: both arms, best checkpoint, 3 seeds.
+- Checks: after erasing at layer 5, probes for the frame and for the amino acid at layers 5 to 8 (is the erased
+  information rebuilt by the later layers?); the amino acid probe after erasing the frame, and the reverse.
+- Reading rule: the model uses the frame at a layer if the drop in accuracy (intact minus erased) at a codon position
+  is larger than the drops of all random draws, in all 3 seeds (with 20 draws, about 1 chance in 21 by luck). A
+  result counts only if the erasure is complete (stop rule reached). No drop with the frame rebuilt at later layers
+  means "recomputed", not "unused". Effect sizes are reported in accuracy points.
+- Predictions written before running (from the discussion of 2026-12-07): natural arm, the largest drop at codon
+  position 3 (predicting a third position needs knowing it is a third position, then the species' codon habits);
+  harmonised arm, the largest drop at position 2 (position 3 is nearly unpredictable there anyway, about 0.35 for a
+  ceiling near 0.39; position 2 is where the model is best and is fixed by the protein).
+- Addition after reading Elazar et al., "Amnesic Probing: Behavioral Explanation with Amnesic Counterfactuals"
+  (same day, before running): the model predicts letters at masked positions, where the letter itself is hidden, and
+  the frame may be held differently there. The directions are therefore found on the states of the find letters in
+  two versions stacked together: letter visible, and the same letters replaced by the mask token (about 4% of the
+  letters of a gene, comparable to training). The stop rule must hold on both versions, each with its own floor:
+  visible, "most frequent answer for this letter"; masked, "most frequent answer overall" (the letter is hidden).
+  The rebuild check and the cross checks are reported on both versions. Our stop rule uses the letter floor instead
+  of the paper's majority class, because the letter identity is legitimately present and must not be erased.
+  Not adopted from that paper: the "selectivity" control (giving the erased property back and fine-tuning the later
+  layers), for cost; the cross checks give a partial answer.
+- Code checks (src/causal.py): with nothing erased, the wrapped model gives exactly the original outputs; after
+  erasing, the erased components equal the mean and the other components are unchanged (difference < 1e-6); random
+  control bases are perpendicular to the erased subspace (< 1e-6); on a planted signal (3 classes carried by 3 of 64
+  directions), the procedure reaches the floor in 4 rounds (8 dimensions) and leaves the other directions untouched.
