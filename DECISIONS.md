@@ -696,3 +696,16 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   (partly rebuilt) and 0.97-0.99 in the harmonised arm (almost fully rebuilt at the next layer). The amino-acid
   erasure leaves the frame intact (0.98-1.00) and the amino acid is rebuilt at layers 6-8 (0.88-0.99, visible
   letters). Erasing the frame lowers the amino-acid probe at layer 5 (visible letters 0.69-0.97).
+- POST HOC amendment 2 (2026-12-07, after the results above, before rerunning). The random control is redrawn
+  perpendicular only to the dimensions erased at that dose (the first k of the ordered basis), not to the whole
+  128-dimension subspace, so that it is random at every dose. Check: the old control gave the same subspace at
+  dose 128 for two different seeds (difference 5e-4), the new one does not. The new control may carry part of
+  the frame (a random direction shares about half its length with the other 120 erased dimensions), which makes
+  it harder, not easier, to beat. Rerun for the frame only (the amino-acid erasure never came close), layer 5, same
+  20 draws per dose, same rule (every dose, all 3 seeds); the targeted erasure is recomputed by the same procedure
+  in the same run; no rebuild check (already done). Both runs are reported, in the order they were made.
+  Correction of amendment 2 (same day, before any rerun result): at dose 128 the "first k" rule is the same as the
+  old one (perpendicular to all 128 erased dimensions), so the control would again be the fixed complement (checked:
+  two draws differ by 0.001). The control is therefore made uniformly random (no perpendicularity), as in Elazar et
+  al.: two draws at dose 128 now differ (11.3) and share on average half of their length with the erased subspace.
+  This makes the control harder to beat at every dose. Option --random-perp none.

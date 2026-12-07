@@ -181,7 +181,7 @@ def main() -> int:
     ap.add_argument("--letters-per-species", type=int, default=13334)
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--targets", nargs="*", default=["codon_pos", "amino_acid"])
-    ap.add_argument("--random-perp", choices=["all", "first"], default="all",
+    ap.add_argument("--random-perp", choices=["all", "first", "none"], default="all",
                     help="random control perpendicular to the whole erased subspace or only to the dose's dimensions")
     ap.add_argument("--no-rebuild", action="store_true")
     args = ap.parse_args()
@@ -271,7 +271,9 @@ def main() -> int:
                     for d in range(n_rand):
                         # "all": perpendicular to the whole erased subspace (first run); "first": only to the
                         # dimensions erased at this dose (post hoc amendment 2 of DECISIONS 19)
-                        qr = random_basis(q if args.random_perp == "all" else qk, k, gen)
+                        # "none": uniformly random directions (post hoc amendment 2, corrected before running)
+                        avoid = {"all": q, "first": qk, "none": q[:, :0]}[args.random_perp]
+                        qr = random_basis(avoid, k, gen)
                         mlm_rows += measure_mlm(Erased(model, layer, qr, mu), layer=layer, target=target,
                                                 condition="random", dose=dose, draw=d, dims=int(qr.shape[1]),
                                                 complete=complete)
