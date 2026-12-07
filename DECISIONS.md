@@ -419,4 +419,100 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   recoded genes keep the protein; the layer-0 probe equals the "most frequent answer for this letter" rule computed
   from labels alone (codon position 0.341 vs 0.341, amino acid 0.174 vs 0.174); the probe fit matches
   scikit-learn (0.447 vs 0.447); a rerun skips finished conditions.
-- Still to decide: the distance metric.
+- Distance between two genes' vectors (decided 2026-12-07, before any geometry result): at each layer, each of the
+  256 dimensions is standardised over the genes of the test (mean removed: the part common to all genes goes;
+  divided by its standard deviation: a few dimensions with huge values cannot dominate), then cosine distance.
+  Sensitivity: centring only, then cosine (standardising gives every dimension a full vote, including dimensions
+  that carry mostly noise); standardising, then Euclidean distance. Mantel uses ranks only, so the choice matters only
+  if it changes the order of the distances; if the three disagree, all three are reported. A test on planted
+  signals (fake genes whose species parts follow the tree) showed that they can disagree: standardising inflates
+  near-constant dimensions, centring alone lets one loud dimension dominate.
+
+## 17. Block 3c analysis (src/analyze.py), decided 2026-12-07 before reading any geometry or held-out result
+- Only the letter-probe trial on natural_s1 (2026-11-26) had been seen: codon position readable from layer 5,
+  amino acid from layer 7. Nothing below was chosen after seeing it.
+- Baselines go through the same pipeline as the model: per-gene features of the DNA the model reads (natural or
+  harmonised draw 1), per-family distance between two species' genes, median over the same families. One-number
+  features (GC, GC3): absolute difference; vector features (codon usage, k-mer spectra k = 1, 2, 3, 4 each, amino-acid
+  composition, dipeptides): the same distance as the model in that analysis. Untrained model: the step-0 checkpoint
+  of the same seed run on the same input, same layer.
+- "Beyond the baselines" at a layer, for one model: Mantel rho above the best of all baselines (highest rho among
+  the model-free ones and the untrained model at that layer, same input, same species group and settings), and the
+  partial Mantel controlling for that best baseline with p < 0.05. Taking the best baseline makes the bar
+  conservative. Reported per seed; an arm is said to go beyond the baselines at a layer only if all 3 seeds do.
+- Species groups: all 15, the 8 animals, the 5 plants. Main settings: complete families, standardise + cosine,
+  TimeTree ties; p-values (9,999 permutations, exact for plants) and the partial Mantel only for the main settings;
+  rho for every sensitivity setting and with the epsilon tie-break. p-values are per test, not corrected: the
+  claims are made at the best checkpoint, and the checkpoint ladder is read as a description of the kinetics.
+- Held-out placement (DECISIONS 12), on the all-15 matrix: tomato's nearest training species and the ranks of
+  arabidopsis and soybean among its 11 distances; honeybee's rank of drosophila, with the model and with GC3 alone
+  (expectation 2 holds if the model rank is better, i.e. smaller, than the GC3 rank); each fungus's mean distance to
+  the training animals minus that to the training plants (below 0: nearer the animals), its nearest training
+  species, and the yeast-pombe distance against the smallest fungus-to-training distance.
+- Lineage probe: per-gene vectors, animal vs plant, linear, trained on training species, 5-fold by family with the
+  penalty chosen inside the training folds; accuracy on training species, honeybee and tomato (test folds); for the
+  fungi, the mean probability "animal", the fraction called animal, and the mean confidence.
+- Agreement between seeds: Mantel rho between the species matrices of each pair of seeds (main settings).
+  Second harmonised draw: Mantel rho between draw 1 and draw 2 matrices, same model, best checkpoint.
+- Probe floors: the always-most-frequent answer, overall and for each letter, computed from the labels alone.
+- Code checks (fake corpus): every distance variant equals a hand computation (difference below 1e-13), on
+  complete and pairwise family sets; GC3 equals a hand count; amino-acid and dipeptide features are identical for
+  natural and harmonised DNA; one permutation test takes about 0.05 s.
+- Results (2026-12-07, src/analyze.py on the Kaggle extraction; numbers are means over the 3 seeds unless stated).
+  Letter probes (best checkpoint, training species): codon position from the letter floor 0.38 (layer 0) to 0.99
+  at layer 5 in both arms; amino acid from the floor 0.19 to 0.97-0.98 at layer 6 and 0.99 at layers 7-8; the same
+  on the held-out species (within 0.04). Over training, both readouts appear between steps 1k and 2k (natural arm:
+  codon position at layer 8 0.44 at 500 steps, 0.91 at 1k). Order in depth: frame before amino acid.
+  Geometry, main settings, best checkpoint: no arm goes beyond the baselines at any layer by the rule above (all 3
+  seeds); the closest is the harmonised arm on harmonised DNA, layer 7 (2 of 3 seeds; rho +0.70 vs amino-acid
+  composition +0.70, partial +0.23). The best baseline is always protein-level: amino-acid composition (all 15,
+  +0.70; plants +0.93) or dipeptides (animals +0.70); nucleotide composition is weak over all 15 (GC3 +0.05).
+  Natural model on natural DNA: all 15 +0.29 (layer 0) to +0.38, no gain over the untrained model (+0.35-0.37);
+  animals +0.30 to +0.48 (untrained +0.34), plants +0.71 to +0.92 (untrained +0.80). Harmonised model on harmonised
+  DNA: all 15 +0.50 to +0.70 (untrained +0.55). Natural model on recoded DNA (case 3): all 15 +0.49 to +0.59,
+  higher than on its own DNA. The three distance variants and both family sets give the same picture (within
+  about 0.07). Seeds agree (Mantel rho between the seeds' matrices 0.67-1.00 at the best checkpoint, most above 0.85); harmonised draws 1 and 2 agree
+  (0.83-0.96).
+  Held-out species: tomato's nearest training species is a plant in every arm, layer and seed, already at layer 0
+  (not informative about learning). Honeybee, natural model on natural DNA: drosophila is the farthest of the 11
+  training species by GC3 (rank 11) and at layer 0; at the best checkpoint its rank is 6.0, 3.3, 4.0, 4.3, 4.7, 6.3,
+  8.3 at layers 2-8 (seeds agree in direction), and this appears late in training (rank 10-11 up to 8k steps, 3.0-3.7
+  at layers 3-6 at 16k): expectation 2 holds at layers 2-8 by its written criterion (GC3). Fungi, natural model on
+  natural DNA: nearer the plants than the animals on average at every layer (expectation 3 not met); harmonised
+  model and natural model on recoded DNA: nearer the animals at every layer. Yeast-pombe nearer each other than to
+  any training species in at most 3 of 3 seeds, mostly at layers 6-8.
+  Lineage probe (natural model, natural DNA): training species 0.75 (layer 0) to 0.94-0.95 (layers 7-8; untrained
+  0.79); honeybee 0.97, tomato 0.92 at layer 8; fungi called animal in 78% of genes with confidence 0.91, but the
+  untrained model also calls them animal (79%), so this is not attributable to learning. Harmonised DNA: 0.62-0.72,
+  barely above the untrained model; tomato mostly called animal. The training species are 7 animals and 4 plants,
+  so the probe leans towards "animal" (class balance was not set in advance: a declared limitation).
+
+## 18. POST HOC checks (decided 2026-12-07 after reading the block 3c results, before running them)
+- Why: the geometry results showed that the strongest reference is protein-level composition (amino acids,
+  dipeptides), not GC3; the held-out expectations (section 12) had been written against GC3 only. And the lineage
+  probe is trained on 7 animal and 4 plant species, so it leans towards "animal".
+- Check 1 (src/posthoc.py): the held-out placement of section 17 recomputed on every model-free baseline (GC, GC3,
+  codon usage, k-mers 1-4, amino-acid composition, dipeptides), on the DNA each arm reads, main settings and the
+  pairwise family set. Reading: the honeybee result (drosophila rank 3-4 at layers 3-6 of the natural model, rank 11
+  by GC3) counts as going beyond composition only if the drosophila rank of the model is also better than the rank
+  given by amino-acid composition and by dipeptides; same reading for the side of the fungi (animals vs plants).
+- Check 2: the lineage probe redone with the two classes weighted equally in the loss (each plant gene weighs
+  n_animal / n_plant times more), penalty chosen on balanced accuracy; best checkpoint (both inputs) and step 0
+  (untrained reference), layers 0-8. The fungi answer counts as learned only if it differs from the untrained
+  model's.
+- Both are reported whatever they show, as checks and not as main results.
+- Results (2026-12-07). Check 1, main family set, drosophila rank for honeybee (1 = nearest of 11): natural DNA,
+  every nucleotide baseline (GC, GC3, codon usage, k-mers 1-4) 11; amino-acid composition 5; dipeptides 1. The
+  natural model's rank 3.3-4.7 at layers 3-6 is better than amino-acid composition but worse than dipeptides, so by
+  the rule written above the honeybee result does not go beyond composition: the model moves from the nucleotide
+  placement (11, layer 0) towards the protein-level placement (1-5) in its middle layers, late in training.
+  Fungi (side, sign only): natural DNA, every nucleotide baseline nearer the plants, amino-acid composition and
+  dipeptides close to zero (mixed); natural model on natural DNA nearer the plants, as the nucleotide baselines.
+  Harmonised DNA: the nucleotide baselines already lean towards the animals (k-mer 1, yeast -0.21), as the models
+  reading harmonised DNA do. No fungus placement goes beyond the baselines.
+  Check 2, balanced lineage probe, natural model on natural DNA: balanced accuracy on training species 0.70
+  (layer 0) to 0.94 (layers 7-8), untrained 0.71-0.78: the trained model separates animals from plants far better
+  than the untrained one. Fungi called animal: trained 0.30 at layer 0 (where both models read composition only),
+  0.64-0.69 at layers 1-6 and 0.73-0.74 at layers 7-8; untrained 0.29 at layer 0 and 0.66-0.68 at layers 1-8. So
+  the fungi answer is not attributable to learning (at most +0.06 at layers 7-8), although the trained model is
+  more confident (0.90 vs 0.75). Harmonised DNA: balanced accuracy 0.59-0.70, untrained 0.59-0.62.
