@@ -671,3 +671,28 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   a third of the change, e.g. human x arabidopsis 0.52 -> 0.83 between 50% and 60%) but below the switch threshold.
   For the animal x animal controls it stays near "animal" (P(plant) 0.00-0.30): the high confidence reported above is
   the correct answer there, not a forced one. Harmonised models: flatter curves (0.2-0.7).
+- Results (2026-12-07, Kaggle run of the amended design; layer 5, best checkpoint, 6 models).
+  Erasure never complete: frame probe after 128 dimensions 0.42-0.46 (natural; floor 0.38) and 0.58-0.68
+  (harmonised); amino-acid probe after 120 dimensions 0.55-0.65 (floor 0.18).
+  Declared rule (targeted drop above all 20 random drops at every dose, all 3 seeds): NOT met, for any arm, target
+  or codon position.
+  Frame, training species, drop in accuracy points (mean over seeds) at doses 8 / 16 / 32 / 64 / 96 / 128:
+  natural, positions 1/2/3: targeted 0.7/1.1/0.6, 2.2/3.1/1.3, 3.1/3.9/1.8, 3.7/4.2/2.0, 4.0/4.5/2.3, 4.5/4.8/2.8;
+  largest random drop 0.2/0.2/0.2, 0.3/0.3/0.3, 0.6/0.7/0.7, 1.5/1.8/1.5, 3.6/4.1/2.9, 6.2/7.9/5.8. At doses
+  8-64 the targeted drop beats all 20 random draws in all 3 seeds at every position (36 of 36 cases); at 96 it fails
+  at position 3, at 128 everywhere. Harmonised: 34 of 36 cases at doses 8-64 (all but position 3 at dose 8 in one
+  seed and position 2 at dose 64 in one seed), failing at 96-128. Held-out species: natural 32 of 36 at doses 8-64.
+  Amino acid: the targeted erasure never beats the random draws (natural 0 of 36 cases at doses 8-64); its drops
+  are smaller than random ones.
+  Diagnosis (post hoc): at large doses the random control is not random. The draws are made perpendicular to the
+  whole erased frame subspace (128 dimensions), so at dose 128 they all equal its complement, the other 128
+  dimensions (the spread of the 20 random drops falls from 0.5-0.9 points at doses 64-96 to 0.01-0.02 at 128), and
+  at dose 96 they take 96 of those 128. They then erase most of everything that is not the frame, which is more
+  destructive than erasing the frame. The rule as declared fails because of this degenerate control at 96-128.
+  Predictions: not confirmed. Natural arm, the largest drop is at position 2 (then 1, then 3) at every dose,
+  including the largest common dose; position 3 is the least affected. Harmonised arm, the largest drop is at
+  position 1 (then 2, then 3).
+  Rebuild: after the frame erasure at layer 5, the frame probe at layers 6-8 reads 0.72-0.83 in the natural arm
+  (partly rebuilt) and 0.97-0.99 in the harmonised arm (almost fully rebuilt at the next layer). The amino-acid
+  erasure leaves the frame intact (0.98-1.00) and the amino acid is rebuilt at layers 6-8 (0.88-0.99, visible
+  letters). Erasing the frame lowers the amino-acid probe at layer 5 (visible letters 0.69-0.97).
