@@ -591,3 +591,57 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   Code checks of the amendment: on a planted signal where visible and masked versions hold the label in different
   directions (3 + 3 of 64), the two-probe procedure reaches both floors in 4 rounds; doses count erased dimensions
   (ordered Gram-Schmidt basis, same span as the full erased subspace).
+
+## 20. Block 5: chimeras (decided 2026-12-07, before building any chimera)
+- Question: when a gene is part animal, part plant, does the model's representation of it switch from one kingdom to
+  the other, glide between them, or fall into a region where no real gene lies? (Link with the out-of-distribution
+  question: does the network force an unknown input into a known class, or does its geometry flag it?)
+- Gene: cytochrome c, removed from training with its whole gene tree (section 9), so no model has seen any version
+  of it; about 320 nt, so a chimera fits in one 512-nt window and is read whole.
+- Parent records: the neutral "main pick" of each species (section 3), from data/raw/cytochrome_c_cds.fasta and
+  data/raw/pool/cytochrome_c_cds.fasta.
+- Pairs (animal x plant): human x arabidopsis, drosophila x maize, zebrafish x soybean. Controls (animal x animal):
+  ciona x nematostella (main control) and human x drosophila (secondary). Checked before fixing them (protein
+  identity after global alignment, |dGC3|): human x arabidopsis 0.64, 0.01; drosophila x maize 0.62, 0.14; zebrafish
+  x soybean 0.62, 0.11; ciona x nematostella 0.66, 0.12; human x drosophila 0.77, 0.27. Human x drosophila is too
+  similar at the protein level to be a fair control on its own, hence ciona x nematostella as the matched control.
+  Changes from section 7 and the first proposal: moss replaced by soybean (the moss main-pick record is not in our
+  files); a matched control added. Both decided for data and fairness reasons, before any chimera was built.
+  Human x arabidopsis (kingdoms differ, codon habits nearly equal) and human x drosophila (same kingdom, codon
+  habits very different) separate the two possible causes of a switch.
+- Construction: the two parent proteins are aligned (global, BLOSUM62, gap open -10, extend -0.5). Plant share f in
+  0, 0.1, ..., 1 of the alignment columns. Orientation "plant_first": the codons of the first round(f x columns)
+  columns come from the plant parent, the rest from the animal parent; "animal_first": the reverse, with the plant
+  part at the end. Gaps contribute nothing. The cut always falls between two codons; the stop codon is the one of
+  the parent that provides the end. Every chimera must translate without an internal stop. Both orientations
+  separate the effect of the share from the effect of position in the gene. For the controls, the second species
+  plays the role of the "plant".
+- Harmonised models read harmonised chimeras built from harmonised parents (each parent recoded once with a fixed
+  seed), so the same column keeps the same codon at every share. Each model reads its own kind of DNA; models at the
+  best checkpoint, plus the untrained checkpoint (step 0) as a reference. Runs on a CPU (about 1,300 short
+  sequences).
+- Representation: per-gene mean of the states at each layer (section 16), standardised with the mean and standard
+  deviation of the 3,105 validation gene means of the same model, checkpoint and layer. Euclidean geometry here
+  (positions along a path are needed), a declared difference from the cosine of section 16.
+- Measures, per model, layer, pair, orientation and share:
+  1. position on the route from parent A (share 0) to parent B (share 1): t = projection, 0 at A, 1 at B; the route
+     length |B - A| is reported at every layer (at layer 0 the mean depends only on the letter counts, so parents
+     with similar composition are close: a short route at layer 0 is expected and the layer where the route
+     lengthens shows when the model separates the parents beyond counting);
+  2. detour: distance from the route divided by the route length;
+  3. empty zone: distance to the nearest of the 3,105 real validation genes; a chimera is in an empty zone if this
+     distance exceeds both parents' own and the 95th percentile of real genes' nearest-neighbour distances
+     (computed between real genes, excluding the gene itself);
+  4. the balanced lineage probe (section 18, trained on all validation genes of the training species, penalty chosen
+     by 5-fold cross-validation by family): probability "plant" and confidence.
+- Shape rule (per model, layer, pair, orientation): largest step of t between neighbouring shares divided by the sum
+  of all absolute steps: switch above 0.5, glide below 0.2, intermediate between. Read only where the route is
+  longer than the median nearest-neighbour distance between real genes (otherwise "route too short"). An arm is said
+  to switch (or glide) at a layer for a pair if all 3 seeds agree in both orientations.
+- Layer 0 as the composition reference: the layer-0 mean is a fixed function of the letter counts, so its curve is
+  the one composition alone draws. It is not necessarily a regular glide: the swapped pieces do not change the letter
+  counts evenly along the gene (seen when testing the code on the real parent sequences with untrained small models,
+  before any real result; this corrects the first expectation, "a glide by construction"). A switch at a deeper layer
+  counts as made by the model only if the same pair and orientation is not a switch at layer 0.
+- Code checks (fake models, real parent sequences): shares 0 and 1 equal the parents exactly; every chimera has a
+  length multiple of 3 and no internal stop; harmonised chimeras keep the protein of the natural ones.
