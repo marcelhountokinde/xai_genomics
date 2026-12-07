@@ -180,6 +180,10 @@ def main() -> int:
     ap.add_argument("--n-random-other", type=int, default=5)      # layers other than the main one
     ap.add_argument("--letters-per-species", type=int, default=13334)
     ap.add_argument("--batch", type=int, default=64)
+    ap.add_argument("--targets", nargs="*", default=["codon_pos", "amino_acid"])
+    ap.add_argument("--random-perp", choices=["all", "first"], default="all",
+                    help="random control perpendicular to the whole erased subspace or only to the dose's dimensions")
+    ap.add_argument("--no-rebuild", action="store_true")
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -246,7 +250,8 @@ def main() -> int:
         for layer in args.layers:
             x = states[:, layer].float()
             subspaces = {}
-            for target, (y_np, n_cls, _) in labels.items():
+            for target in args.targets:
+                y_np, n_cls, _ = labels[target]
                 y = torch.from_numpy(np.array(np.r_[y_np, y_np], dtype=np.int64)).to(device)
                 versions = {"visible": (vis, floors[target]), "masked": (~vis, floors_masked[target])}
                 dirs, q, mu, log, complete = inlp(x, y, tr2, te2, n_cls, versions)
@@ -264,7 +269,9 @@ def main() -> int:
                     mlm_rows += measure_mlm(Erased(model, layer, qk, mu), layer=layer, target=target,
                                             condition="targeted", dose=dose, draw=-1, dims=k, complete=complete)
                     for d in range(n_rand):
-                        qr = random_basis(q, k, gen)
+                        # "all": perpendicular to the whole erased subspace (first run); "first": only to the
+                        # dimensions erased at this dose (post hoc amendment 2 of DECISIONS 19)
+                        qr = random_basis(q if args.random_perp == "all" else qk, k, gen)
                         mlm_rows += measure_mlm(Erased(model, layer, qr, mu), layer=layer, target=target,
                                                 condition="random", dose=dose, draw=d, dims=int(qr.shape[1]),
                                                 complete=complete)
@@ -283,7 +290,7 @@ def main() -> int:
 
             for erased, (q, mu) in subspaces.items():
                 rebuild_rows += probe_rows(erase_states(x, q, mu), erased, layer)
-            if layer == args.main_layer:                # is the erased information rebuilt by the later layers?
+            if layer == args.main_layer and not args.no_rebuild:   # is the erased information rebuilt later?
                 for erased, (q, mu) in subspaces.items():
                     net = Erased(model, layer, q, mu)
                     _, _, _, su = run_model(net, plan, seqs[kind], device, args.batch, True)
@@ -293,8 +300,8 @@ def main() -> int:
                     for pl in range(layer + 1, st.shape[1]):
                         rebuild_rows += probe_rows(st[:, pl].float(), erased, pl)
                     del st
-            print(f"  {name} layer {layer}: dims frame {subspaces['codon_pos'][0].shape[1]}, "
-                  f"amino acid {subspaces['amino_acid'][0].shape[1]} ({time.time() - t0:.0f}s)", flush=True)
+            print(f"  {name} layer {layer}: dims " + ", ".join(f"{t} {q.shape[1]}" for t, (q, _) in subspaces.items())
+                  + f" ({time.time() - t0:.0f}s)", flush=True)
         for fname, rows in [("inlp.csv", inlp_rows), ("mlm.csv", mlm_rows), ("rebuild.csv", rebuild_rows)]:
             pd.DataFrame(rows).to_csv(out / fname, mode="a", header=not (out / fname).exists(), index=False)
         with open(done_path, "a") as f:
