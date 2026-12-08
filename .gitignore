@@ -5,3 +5,4 @@ data/interim/
 runs/
 
 results/
+figures/*.png
