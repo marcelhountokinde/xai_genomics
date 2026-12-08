@@ -1,11 +1,98 @@
-% DATA AND MODEL -- drafted from DECISIONS.md sections 1-15.
+% DATA AND MODEL -- first draft, written from DECISIONS.md sections 1-15.
 % Its job: everything a reader needs to rebuild the corpus and the model, nothing more.
-%   - Species: 15 (animals, plants, fungi), how they were chosen (DECISIONS 6), dated tree (4).
-%   - Genes: orthologous CDS, one protein per gene, orthology bands, the corpus rule (2, 3, 8, 9).
-%   - Families and splits: train/validation by gene family; species held out of training (12, 13).
-%   - The codon-harmonised arm: what is recoded, what is kept (13).
-%   - Model and training: size, objective (masked nucleotides), 60-epoch budget, 3 seeds per arm (15).
-%   - Known bias of the corpus (11).
+% Style: past tense for what we did; present tense for what is always true (the genetic code, a definition).
+% Every number below comes from DECISIONS.md; its section is given in a comment so it can be checked.
 \section{Data and model}
 \label{sec:data}
-\todo{draft next}
+
+\subsection{Species and divergence times}
+\label{sec:species}
+% DECISIONS 1, 4, 4.1, 6, 6.1
+We studied 15 eukaryotes: eight animals (human, mouse, chicken, zebrafish, \textit{Ciona}, \textit{Drosophila},
+honeybee and \textit{Nematostella}), five land plants (\textit{Arabidopsis}, tomato, soybean, maize and the moss
+\todo{genus}) and two fungi (budding and fission yeast) \todo{table of scientific names and RefSeq assemblies in
+the appendix}. The species were chosen by a fixed rule before any model was trained: a mandatory core, quotas per
+kingdom, high phylogenetic diversity, and, among the subsets that met these constraints, low agreement between
+nucleotide composition and divergence time, so that composition would explain as little of the phylogeny as
+possible.
+
+Divergence times were taken from TimeTree \todo{cite TimeTree}, as the ``adjusted'' times of a species-list export,
+and the divergence between two species was defined as half their tip-to-tip distance in that tree. The 105 species
+pairs take only 13 distinct values, because many lineages split at the same node; for example, every animal is
+equally distant from every plant. Rank statistics therefore keep these ties. One tie is an artefact of the time
+estimates: it groups the protostome--deuterostome split with the earlier split of \textit{Nematostella} from the
+other animals. As a sensitivity analysis, we broke this tie by the known branching order, without changing any date.
+
+\subsection{Corpus of orthologous coding sequences}
+\label{sec:corpus}
+% DECISIONS 8, 9, 11
+For each species we took the reference RefSeq annotation \todo{cite RefSeq} and kept one protein-coding sequence
+(CDS) per gene: nuclear, complete, without annotated exceptions, and translating exactly into its RefSeq protein.
+When a gene had several isoforms, we kept the curated record first, then the longest protein, then the lowest
+accession, a rule that does not depend on the phylogeny we test against.
+
+Orthologous genes were grouped with OrthoFinder \todo{cite OrthoFinder}, rooted with the dated species tree. We
+kept the gene families present in at least 13 of the 15 species. A species could contribute two or three copies to
+a family only if they arose from a duplication within that species, so that every copy is equally orthologous to
+the genes of the other species; we then kept one copy by the isoform rule above. Families sharing a gene tree with
+cytochrome~\textit{c}, which we reserved for the chimera experiments (\cref{sec:methods}), were removed, as was the
+family of a second gene held out for future replication. The final corpus has 1,107 families, 15,615 CDS and
+26.95 million nucleotides.
+
+This rule favours ancient, conserved and often highly expressed genes. Our conclusions may therefore not extend to
+fast-evolving or lineage-specific genes. In such conserved genes, differences between close species lie mostly at
+synonymous sites, which is why we added the codon-harmonised arm described below.
+
+\subsection{Training and evaluation splits}
+\label{sec:splits}
+% DECISIONS 12, 13
+Families, not sequences, were split at random into training (886 families) and validation (221 families), so that
+no gene seen in one species during training could help the model on the same gene in another species. Four species
+were held out of training altogether. The two fungi test extrapolation, since no fungus remains in training. Tomato
+and honeybee test interpolation, since a relative of each remains (\textit{Arabidopsis} and soybean for tomato,
+\textit{Drosophila} for honeybee). The honeybee case is deliberate: its closest relative in the set has the most
+different composition (GC content at third codon positions, GC3, of 0.17 against 0.67), so composition and
+phylogeny point in opposite directions. The models were thus trained on 11 species and 9,366 sequences
+(16.15 million nucleotides). Every analysis of the trained models uses the 221 validation families only, except the chimeras, which are built
+from cytochrome~\textit{c}.
+
+\subsection{The codon-harmonised arm}
+\label{sec:harmonised}
+% DECISIONS 13
+Closely related species differ mostly in their codon usage. To separate what a model learns from these habits from
+what it learns from the encoded proteins, we trained a second set of models on recoded DNA. In the harmonised
+corpus, every codon except the start codon is redrawn uniformly among its synonyms of the standard genetic code,
+with the same rule for every species. The protein is therefore unchanged (we checked this for all 15,615 CDS), but
+the species-specific codon habits are erased. Codons were redrawn at every epoch with a fixed seed, so that the
+model could not memorise one spelling per gene. Recoding collapsed the spread of GC3 across species from
+0.17--0.67 to 0.504--0.512. What remains is fixed by amino-acid composition alone, and it is still ordered like
+the phylogeny, a point we return to with the baselines of \cref{sec:methods}.
+
+We chose a uniform redraw over two alternatives: a codon table averaged across species would still carry habits
+(and describe no real species), and a single fixed codon per amino acid would make third positions fully
+predictable, emptying much of the training task. The cost of the uniform redraw is that harmonised DNA has
+statistics no real genome has, so differences between the two arms may partly reflect this unusual input.
+
+\subsection{Model and training}
+\label{sec:model}
+% DECISIONS 15
+The model is a transformer encoder \todo{cite Vaswani 2017} with 8 layers, width 256, 8 attention heads,
+feed-forward width 1,024, pre-layer normalisation and rotary position encoding \todo{cite RoFormer}, about 6.3
+million parameters, with one token per nucleotide. Rotary encoding gives the model relative distances only: since
+training windows start at random positions, absolute position carries no information about the reading frame,
+while relative distances allow its period of three to be discovered.
+
+The model was trained by masked nucleotide prediction \todo{cite BERT}, with no species, gene or frame label: 15\%
+of positions were drawn one by one at random, and of these 80\% were replaced by a mask token, 10\% by a random
+nucleotide and 10\% left unchanged. We masked single positions rather than whole codons because codon-aligned masks
+would reveal the reading frame. Training windows of 512 nucleotides were sampled by drawing a species uniformly,
+then a gene with probability proportional to its length, then a start position uniformly.
+
+We used AdamW \todo{cite AdamW} (learning rate $5 \times 10^{-4}$, 1,000 warm-up steps, cosine decay to 10\%,
+batch of 64 windows, weight decay 0.01 on weight matrices) for at most 60 epochs (29,580 steps), keeping the checkpoint with the lowest
+validation loss. These are standard values for small encoders and were not tuned. Each arm was trained with three
+seeds. The six runs used the full 60 epochs, and the best validation losses varied by less than 0.002 across seeds
+within an arm (natural 1.1846--1.1860, harmonised 1.2455--1.2472). The two arms' losses are not comparable as quality,
+because harmonised third positions are random by construction. The untrained model of each seed (step 0) serves as
+a random-weights control, and checkpoints saved at steps 0, 250, 500, 1k, 2k, 4k, 8k and 16k give the order in
+which representations emerge during training.
