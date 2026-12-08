@@ -1,0 +1,42 @@
+% main.tex -- the paper. Compile with:  latexmk -pdf main.tex   (or upload paper/ and figures/ to Overleaf)
+% Each section lives in sections/; figures are the PDFs written by src/figures.py.
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}          % better spacing and line breaks
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}           % clean tables
+\usepackage[round]{natbib}      % author-year citations: \citet{key}, \citep{key}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise]{cleveref} % \cref{fig:probes} -> "Figure 1"
+
+\graphicspath{{../figures/}{figures/}} % works in the repository and on Overleaf
+
+% Visible reminders while drafting; delete before submission.
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[TODO: #1]}}
+
+\title{\todo{working title, to be decided}}
+\author{\todo{author name}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_data_and_model}
+\input{sections/04_methods}
+\input{sections/05_results}
+\input{sections/06_discussion}
+\input{sections/07_reproducibility}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

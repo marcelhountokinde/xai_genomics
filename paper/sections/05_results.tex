@@ -1,0 +1,77 @@
+% RESULTS -- drafted from DECISIONS.md sections 15, 17-20. One subsection per claim, each around a figure.
+% Rule: say what we see and how big it is; keep interpretation for the Discussion.
+%   5.1 The model builds the reading frame, then the amino acid (Fig. 1, Fig. 2).
+%   5.2 The model uses the reading frame (Fig. 6) -- including the predictions that failed.
+%   5.3 Species geometry follows composition, not more (Fig. 3, Fig. 4, fungi in text).
+%   5.4 Chimeras glide; no switch (Fig. 5).
+\section{Results}
+\label{sec:results}
+\todo{draft from DECISIONS.md}
+
+% ---- Figures (captions are first drafts) -------------------------------------------------------
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_probes_by_layer}
+  \caption{\textbf{Reading frame before amino acid.} Accuracy of linear probes predicting the codon
+  position (left) and the encoded amino acid (right) of each nucleotide from its state at each layer
+  (layer 0 = embedding), at the best checkpoint. Probes are evaluated on gene families not used to
+  train them (5-fold cross-validation by family). Lines: mean over 3 training seeds; bands: min--max.
+  Dashed line: accuracy of always giving the most frequent answer for the nucleotide's own letter.}
+  \label{fig:probes}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_probes_over_training}
+  \caption{\textbf{Both readouts emerge between 1k and 2k training steps.} The probes of
+  \cref{fig:probes} applied to checkpoints saved during training (natural arm; mean over 3 seeds;
+  cell values in \%). ``best'': checkpoint with the lowest validation loss.}
+  \label{fig:kinetics}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig3_geometry_vs_tree}
+  \caption{\textbf{Species geometry never goes beyond composition.} Spearman Mantel correlation between
+  the distances separating species in each layer and their divergence times, at the best checkpoint,
+  for each arm on its own DNA. Distances are computed per gene family and summarised by the median over
+  the families present in every species of the test (80, 143 and 212 families). Lines: mean over 3
+  seeds; bands: min--max. Dashed lines: best composition baseline for each arm, computed on the same
+  families (all species: amino-acid composition; animals: dipeptides; plants: dipeptides, tied with
+  amino-acid composition, for the natural arm, and nucleotide pairs for the harmonised arm).}
+  \label{fig:geometry}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.64\linewidth]{fig4_honeybee}
+  \caption{\textbf{Placement of a held-out species.} Rank of \textit{Drosophila} among the training
+  species as seen from the honeybee, which the model never saw during training (1 = nearest), by layer
+  (natural arm). Line: mean over 3 seeds; band: min--max. Dashed lines: the same rank computed from
+  composition baselines.}
+  \label{fig:honeybee}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig5_chimeras}
+  \caption{\textbf{Chimeras glide between their parents.} Chimeric cytochrome~\textit{c} genes (a gene
+  held out of training) built by exchanging codon-aligned segments between two parents. x: share of the
+  sequence taken from the second parent; y: position of the chimera's state on the straight route
+  between the two parents (0 = first parent, 1 = second). Grey: each seed and orientation; blue: mean;
+  dotted: straight route. Top: animal $\times$ plant pair; bottom: animal $\times$ animal control.
+  Layer 0 serves as the composition reference.}
+  \label{fig:chimeras}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig6_causal_frame}
+  \caption{\textbf{Erasing the reading frame hurts more than erasing random directions.} Drop in
+  masked-nucleotide accuracy at each codon position (percentage points) after erasing, at layer 5, the
+  first $k$ reading-frame directions found by iterative nullspace projection \citep{ravfogel2020null}
+  ($k = 8$ to $128$; training species). Coloured: frame directions, mean over 3 seeds, band min--max.
+  Grey: $k$ uniformly random directions, 20 draws; solid: mean, dashed: worst draw. Corrected control
+  (second run, \cref{sec:methods}).}
+  \label{fig:causal}
+\end{figure}

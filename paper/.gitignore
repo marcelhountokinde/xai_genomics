@@ -1,0 +1,10 @@
+# LaTeX build products
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+main.pdf
