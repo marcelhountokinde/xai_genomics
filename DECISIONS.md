@@ -709,3 +709,21 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   two draws differ by 0.001). The control is therefore made uniformly random (no perpendicularity), as in Elazar et
   al.: two draws at dose 128 now differ (11.3) and share on average half of their length with the erased subspace.
   This makes the control harder to beat at every dose. Option --random-perp none.
+- Results of the rerun with the uniformly random control (2026-12-08, results/causal_b). The targeted erasure is
+  the same as in the first run (same erased subspaces and drops: the procedure is deterministic); only the control
+  changed (the 20 random drops now differ at dose 128, spread about 1 point instead of 0.01-0.02).
+  Natural arm, training species: the rule is met at every dose, codon position and seed (54 of 54 cases). Drops in
+  accuracy points at doses 8 / 32 / 128, positions 1/2/3: targeted 0.7/1.1/0.6, 3.1/3.9/1.8, 4.5/4.8/2.8; largest
+  random 0.1/0.2/0.1, 0.4/0.5/0.4, 2.0/3.1/2.2. Held-out species: met at positions 1 and 2; position 3 fails only at
+  dose 128 (51 of 54 cases).
+  Harmonised arm, training species: not met (46 of 54 cases): it holds at doses 16 to 64 everywhere and fails at
+  dose 128 (position 2 in all seeds) and in one seed at position 3 at doses 8 and 96. Held-out species: 35 of 54.
+  Reading: in the natural arm, erasing the frame directions at layer 5 harms the prediction of masked letters more
+  than erasing as many random directions, at every dose and in every seed: the model uses the reading frame it
+  encodes at layer 5, although the later layers partly rebuild it (so the drop is a lower bound on its dependence).
+  In the harmonised arm, where the frame is almost fully rebuilt at layer 6, the effect is clear at moderate doses
+  but not at every dose. Position 3 is the least affected in both arms; the predictions written before running
+  (natural: position 3 largest; harmonised: position 2 largest) are not confirmed (largest: position 2 natural,
+  position 1 harmonised).
+  This conclusion rests on amendment 2 (post hoc, declared before the rerun); the first run, with the declared
+  control, did not meet the rule because that control was degenerate at large doses. Both are reported.
