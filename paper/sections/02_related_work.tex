@@ -27,8 +27,18 @@ The limits of such probes are well documented. A probe that is too expressive ca
 accuracy must be compared with controls \citep{hewitt2019control} or replaced by measures of how easily the
 information is extracted \citep{voita2020mdl}; and above all, a property that a probe can read need not be one the
 model uses \citep{belinkov2022probing}. % read: abstract (all three)
-We follow these recommendations with linear probes, two floors computed from the labels alone, and the same probes on
-an untrained model of the same architecture.
+In genomic models, the untrained control has already proved decisive: randomly initialised models are strong
+baselines across many genomic tasks \citep{vishniakov2026tokenization}, probed representations of pretrained models
+offer little over one-hot encoded sequences for regulatory genomics \citep{tang2025representational}, % read: abstract (both)
+and layer-wise probes of a generative DNA model separate it from models trained on each task from random
+initialisation only from the fourth of its twelve layers onwards \citep{mclaughlin2026probing}. % read: full text
+Sparse dictionaries learned on two DNA models, one of them close to ours in size (HyenaDNA, eight layers of width
+256), contain period-three reading-frame features that fire in coding sequence, within a vocabulary dominated by
+local motifs and composition, in which features of regulatory logic are rare \citep{denvis2026sae}. % read: full text
+That a DNA model represents the reading frame is therefore not new; what we add is its order relative to the amino
+acid, in depth and in training time, and a test of whether it is used. We follow the recommendations above with
+linear probes, two floors computed from the labels alone, and the same probes on an untrained model of the same
+architecture.
 
 \paragraph{From readable to used: erasing a property.}
 Iterative nullspace projection removes the linearly readable information about a property from a representation
@@ -40,7 +50,10 @@ we address the same concern with a dose-response design in which every targeted 
 erasures of the same size. In genomic language models, interpretability has so far relied mainly on sparse
 dictionaries of features. Such features have been checked against an untrained model \citep{maiwald2025decode} and,
 very recently, tested causally by ablating them, a study that also showed how strongly sequence composition confounds
-the naive validation of features \citep{ali2026causal}. % read: abstract (both)
+the naive validation of features \citep{ali2026causal}; % read: abstract (both)
+ablating interpretable features also harmed probes of splicing and CTCF binding far more than ablating as many random
+features \citep{denvis2026sae}. Our test differs in its target, the reading frame, in what is measured, the model's
+own prediction of masked nucleotides, and in reading the effect over a range of doses.
 We are not aware of a linear erasure of a basic property of coding sequences, such as the reading frame, in a DNA
 model.
 
@@ -50,7 +63,10 @@ abundances form a species-specific genomic signature \citep{karlin1995signature}
 leaves unused recover phylogenies close to reference trees without any alignment \citep{miller2019cam}. % read: abstract
 In protein language models, embeddings used in the standard way reconstruct phylogenetic trees no better than the
 Hamming distance between sequences \citep{ektefaie2025evolutionary}, % read: abstract
-a result close in spirit to ours. Our contribution is to test, layer by layer and in a model trained on DNA, whether
+a result close in spirit to ours. On the side of codons, a codon language model has been trained to predict only among synonymous codons, so as to
+separate codon usage from the meaning of the protein \citep{heuschkel2026syncodonlm}; % read: abstract
+our harmonised arm addresses the same confusion from the other side, by removing codon usage from the input of a
+nucleotide model. Our contribution is to test, layer by layer and in a model trained on DNA, whether
 species geometry goes beyond nucleotide, codon and protein-level composition, with a codon-harmonised training arm that
 removes species-specific codon habits from the input; we are not aware of a genomic model trained on such recoded
 sequences for this purpose.
