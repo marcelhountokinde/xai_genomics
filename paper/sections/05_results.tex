@@ -90,7 +90,8 @@ contrast, never harmed the model more than random directions in the first run (n
 The distances between species in the model's layers do follow the dated tree, but no arm goes beyond the composition
 baselines at any layer (\cref{fig:geometry}). The best baseline is always at the level of proteins: amino-acid
 composition over all 15 species ($\rho = +0.70$) and dipeptides for the animals ($+0.70$) and plants ($+0.93$, tied
-with amino-acid composition), with one exception, nucleotide pairs in harmonised plants ($+0.95$). Composition in
+with amino-acid composition), with one apparent exception, nucleotide pairs in harmonised plants ($+0.95$), which in harmonised DNA reflect the
+proteins alone, since the recoding erased every species-specific codon habit. Composition in
 nucleotides alone is weak over all 15 species (GC3: $+0.05$).
 
 \begin{figure}[tbp]
@@ -150,8 +151,8 @@ $\times$ \textit{Nematostella} in 6 of 6 models at layers 3, 5, 7 and 8, against
 \textit{Arabidopsis} in 5 of 6 at layer~7), so being far from real genes follows from being chimeric, not from
 mixing two kingdoms. The animal--plant probe does not transfer reliably to cytochrome~\textit{c}, a gene it never
 saw (it calls the zebrafish parent a plant with probability 0.84 on average over layers); where it reads both parents
-correctly, its probability of ``plant'' rises with the plant share, more steeply than the geometry but below the
-switch threshold.
+correctly, its probability of ``plant'' rises with the plant share, more steeply than the geometry, but its largest step remains about a
+third of the total change, below the 0.5 of a switch.
 
 \begin{figure}[tbp]
   \centering
