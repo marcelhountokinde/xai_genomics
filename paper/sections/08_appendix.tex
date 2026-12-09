@@ -5,31 +5,33 @@
 
 \begin{table}[h]
   \centering
-  \small
-  \begin{tabular}{llll}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lllllr}
     \toprule
-    Group & Common name & Species & Role \\
+    Group & Species & Name & RefSeq assembly & Annotation & Role \\
     \midrule
-    Animals & human        & \textit{Homo sapiens}             & training \\
-            & mouse        & \textit{Mus musculus}             & training \\
-            & chicken      & \textit{Gallus gallus}            & training \\
-            & zebrafish    & \textit{Danio rerio}              & training \\
-            & ciona        & \textit{Ciona intestinalis}       & training \\
-            & drosophila   & \textit{Drosophila melanogaster}  & training \\
-            & honeybee     & \textit{Apis mellifera}           & held out \\
-            & nematostella & \textit{Nematostella vectensis}   & training \\
+    Animals & \textit{Homo sapiens}            & human        & GCF\_000001405.40 & RefSeq, 2026-11 & training \\
+            & \textit{Mus musculus}            & mouse        & GCF\_000001635.27 & RefSeq, 2024-02 & training \\
+            & \textit{Gallus gallus}           & chicken      & GCF\_016699485.2  & RefSeq, 2021-12 & training \\
+            & \textit{Danio rerio}             & zebrafish    & GCF\_052040795.2  & RefSeq, 2026-08 & training \\
+            & \textit{Ciona intestinalis}      & ciona        & GCF\_018327825.1  & RefSeq, 2026-01 & training \\
+            & \textit{D. melanogaster} & drosophila   & GCF\_000001215.4  & FlyBase, 2023-12     & training \\
+            & \textit{Apis mellifera}          & honeybee     & GCF\_003254395.2  & RefSeq, 2018-09 & held out \\
+            & \textit{Nematostella vectensis}  & nematostella & GCF\_932526225.1  & RefSeq, 2022-06 & training \\
     \midrule
-    Plants  & arabidopsis  & \textit{Arabidopsis thaliana}     & training \\
-            & tomato       & \textit{Solanum lycopersicum}     & held out \\
-            & soybean      & \textit{Glycine max}              & training \\
-            & maize        & \textit{Zea mays}                 & training \\
-            & moss         & \textit{Physcomitrium patens}     & training \\
+    Plants  & \textit{Arabidopsis thaliana}    & arabidopsis  & GCF\_000001735.4  & TAIR and Araport, 2022-10 & training \\
+            & \textit{Solanum lycopersicum}    & tomato       & GCF\_036512215.1  & RefSeq, 2024-09 & held out \\
+            & \textit{Glycine max}             & soybean      & GCF\_000004515.6  & RefSeq, 2025-01 & training \\
+            & \textit{Zea mays}                & maize        & GCF\_902167145.1  & RefSeq, 2025-02 & training \\
+            & \textit{Physcomitrium patens}    & moss         & GCF\_059467195.1  & RefSeq, 2026-11 & training \\
     \midrule
-    Fungi   & budding yeast & \textit{Saccharomyces cerevisiae}    & held out \\
-            & fission yeast & \textit{Schizosaccharomyces pombe}   & held out \\
+    Fungi   & \textit{S. cerevisiae} S288C & budding yeast & GCF\_000146045.2 & SGD, 2026-07     & held out \\
+            & \textit{S. pombe} & fission yeast     & GCF\_000002945.2 & PomBase, 2026-11 & held out \\
     \bottomrule
   \end{tabular}
-  \caption{The 15 species. ``Held out'': never seen during training, used to test placement of unseen
-  species. \todo{add the RefSeq assembly accession of each species (data/raw/genomes/assemblies.csv)}}
+  \caption{The 15 species, with the RefSeq reference assembly and the annotation release (source, month) from which their
+  coding sequences were taken. ``Held out'': never seen during training, used to test the placement of unseen
+  species. Annotations come from different providers and dates, a limitation we accept.}
   \label{tab:species}
 \end{table}

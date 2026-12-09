@@ -1,17 +1,144 @@
-% METHODS -- drafted from DECISIONS.md sections 14, 16-20.
+% METHODS -- first draft, written from DECISIONS.md sections 14 and 16-20.
 % Its job: define every measurement so that each number in Results has one meaning.
-%   4.1 From activations to vectors: windows, mean pooling per gene, layers 0-8 (16).
-%   4.2 Probes: per-letter codon position and amino acid; logistic regression; folds by family;
-%       floors (14, 16).
-%   4.3 Geometry vs the dated tree: per-family distances, median over families, Mantel and partial
-%       Mantel, composition baselines, the "beyond baselines" rule (14, 17).
-%   4.4 Held-out species placement (17, 18).
-%   4.5 Chimeras: construction, route projection, shape rule, layer 0 as the composition
-%       reference (20).
-%   4.6 Causal erasure (stage B): INLP at layer 5, dose-response, random control, rebuild check,
-%       the amendments and why (19).
-%   4.7 Pre-declaration: every analysis written and committed before it was run; post hoc checks
-%       labelled as such (18).
+% Each subsection gives what is measured, how, and the rule used to read it, in that order.
 \section{Methods}
 \label{sec:methods}
-\todo{draft after Data and model}
+
+All analyses below were written down, with the rule used to read them, and committed to version control before
+they were run (\cref{sec:predeclared}). Unless stated otherwise, every analysis uses the best checkpoint of each of
+the six models (two arms, three seeds) and the 221 validation families, which no model saw during training.
+
+\subsection{Gene representations}
+\label{sec:representations}
+% DECISIONS 16
+Each gene was read whole, in overlapping 512-nucleotide windows (stride 256); each nucleotide kept its state from
+the window in which it lies farthest from an edge, and therefore has the most context. We read the states after
+the embedding (layer~0) and after each of the 8 transformer blocks (layers 1--8). For analyses at the level of
+genes and species, a gene is represented at each layer by the mean of its nucleotide states. At layer~0 every
+nucleotide has the same vector wherever it stands, so this mean is a fixed function of the nucleotide counts: layer~0
+holds the gene's overall composition and nothing that depends on position, not even the composition of third codon
+positions, which requires the reading frame. Layer~0 thus measures what counting letters alone provides.
+
+\subsection{Linear probes on nucleotides}
+\label{sec:probes}
+% DECISIONS 16, 17
+We asked two questions of each nucleotide: its position in its codon (1, 2 or 3, i.e.\ the reading frame) and the
+amino acid encoded by its codon (20 classes and stop). Neither label is ever given to the model. A probe is a
+multinomial logistic regression on standardised states, with an L2 penalty chosen inside the training folds only.
+We used linear probes on purpose: a linear probe can only read what the model has already laid out along straight
+boundaries, whereas a more flexible probe could extract the information itself and blur the differences between
+layers. We sampled 13,334 nucleotides per species (200,010 in total), once and with a fixed seed, and reused them
+for every model, layer and checkpoint. Probes were trained and tested on the 11 training species with five-fold
+cross-validation by family, so that a probe is never tested on a gene family it was trained on, and were tested
+separately on the four held-out species. We report two reference points: the accuracy of always giving the most
+frequent answer for the nucleotide's own letter (the ``letter floor''), which a probe at layer~0 reaches, and the
+same probe applied to the untrained model of the same seed. To describe when each readout appears during training,
+the probes were applied to checkpoints saved at steps 0, 250, 500, 1k, 2k, 4k, 8k and 16k.
+
+\subsection{Species geometry and the dated tree}
+\label{sec:geometry}
+% DECISIONS 10, 14, 16, 17
+\paragraph{Distances.} At each layer, the distance between two species is the median, over gene families, of the
+distance between their two genes of that family. In each test we used only the families present in every species
+of the test (80 families for all 15 species, 143 for the 8 animals, 212 for the 5 plants), so that every pair of
+species is compared on the same genes; otherwise distant species, which share fewer families, would be compared on
+a set of genes that itself depends on the phylogeny. Before computing distances, each of the 256 dimensions was
+standardised over the genes of the test, and two genes were compared by cosine distance. As sensitivity analyses,
+we repeated every test with centring only (then cosine distance), with standardisation then Euclidean distance, with
+all the families shared by each pair, and with the artefactual tie in the divergence times broken
+(\cref{sec:species}).
+
+\paragraph{Test.} We compared each species distance matrix with the matrix of divergence times by a Mantel test
+\citep{mantel1967detection} on ranks: the Spearman correlation $\rho$ between the two sets of pairwise values,
+with a one-sided $p$-value obtained by permuting the species labels (9,999 random permutations; all 120
+permutations for the 5 plants).
+
+\paragraph{Baselines.} Composition alone can reproduce part of a phylogeny, and in our corpus it does: even after
+codon harmonisation, the composition left by the proteins is ordered like the tree (\cref{sec:harmonised}). We
+therefore compared the model with simple features computed on the same DNA, the same families and with the same
+distance: nucleotide composition (GC and GC3), codon usage (61 sense codons) and nucleotide $k$-mer spectra
+($k = 1$ to $4$) on natural DNA; amino-acid composition (20 frequencies) and dipeptide composition (400) on both
+kinds of DNA; and the untrained model at the same layer. A layer of a model goes \emph{beyond the baselines} if its
+$\rho$ exceeds that of the best baseline and if the partial Mantel test \citep{smouse1986multiple} controlling for
+that baseline's distances gives $p < 0.05$. Taking the best of all baselines makes this bar deliberately
+conservative. We say that an arm goes beyond the baselines at a layer only if all three seeds do.
+
+\paragraph{Which DNA each model reads.} The main analyses let each model read the kind of DNA it was trained on:
+the natural model on natural DNA and the harmonised model on harmonised DNA (one fixed recoding of each gene). As a
+control, the natural model also read harmonised DNA, the same genes with their synonymous codons redrawn. If its
+geometry changes, the change could reflect reliance on codon habits or mere confusion at an unfamiliar input; we
+measured confusion directly as the masked-nucleotide accuracy at codon positions 1 and 2, which recoding barely
+alters.
+
+\subsection{Placement of held-out species}
+\label{sec:heldout}
+% DECISIONS 12, 17, 18
+For each held-out species we read its position in the all-species distance matrix: the nearest training species of
+tomato; the rank of \textit{Drosophila} among the 11 training species as seen from the honeybee (1 = nearest); and
+whether each fungus lies nearer the training animals or the training plants. The expectation, written before any
+result, was that the honeybee would lie nearer \textit{Drosophila} than its composition predicts. After seeing
+that protein-level composition was the strongest baseline in the geometry tests, we added, and labelled as post hoc,
+a check of every placement against every baseline, including amino-acid and dipeptide composition. We also trained
+a linear probe to separate animal from plant genes (one vector per gene), weighting the two classes equally, and
+report what it answers for the fungi, which belong to neither class, compared with the same probe on the untrained
+model.
+
+\subsection{Chimeric genes}
+\label{sec:chimeras_methods}
+% DECISIONS 20
+To ask whether the model represents ``animal'' and ``plant'' as categories with a boundary, we built chimeric genes
+from cytochrome~\textit{c}, whose whole gene tree was removed from training. For each pair of parents, the two
+proteins were aligned (global alignment, BLOSUM62 \citep{henikoff1992blosum}, gap opening $-10$, extension $-0.5$,
+Biopython \citep{cock2009biopython}), and the first fraction $f$ of the alignment columns ($f = 0, 0.1, \dots, 1$)
+took its codons from the second parent, the rest from the first; the cut always falls between codons. Both
+orientations were built, so that the effect of the share can be separated from the effect of position in the gene.
+We used three animal $\times$ plant pairs (human $\times$ \textit{Arabidopsis}, \textit{Drosophila} $\times$ maize,
+zebrafish $\times$ soybean) and two animal $\times$ animal controls (\textit{Ciona} $\times$ \textit{Nematostella},
+matched to the first pairs in protein identity, and human $\times$ \textit{Drosophila}).
+
+Each model read its own kind of DNA (the harmonised models read chimeras built from recoded parents). Each
+chimera's mean state at each layer was standardised with the statistics of the validation genes and compared
+with its parents by Euclidean distance. We measured its position on the straight route between the two parents
+($t$, the projection onto the route: 0 at the first parent, 1 at the second), its detour from that route, whether
+it falls in an ``empty zone'' (farther from any real validation gene than both parents and than 95\% of real genes
+are from their nearest neighbour), and the answer of the animal--plant probe. The shape of each curve $t(f)$ was
+classified by the largest single step as a fraction of the total path: a \emph{switch} above 0.5, a \emph{glide}
+below 0.2. Because layer~0 depends only on letter counts, its curve is the one composition alone draws, and a
+switch at a deeper layer would count as made by the model only if it is absent at layer~0.
+
+\subsection{Causal test: is the reading frame used?}
+\label{sec:causal}
+% DECISIONS 19
+A probe shows that information can be read from a layer, not that the model uses it
+\citep{elazar2021amnesic}. To test use, we erased the reading frame from layer~5, the first layer where it is fully
+readable, and measured how much worse the model predicts masked nucleotides. Erasure followed iterative nullspace
+projection \citep{ravfogel2020null}: a linear probe for codon position is trained, its directions are added to the
+erased subspace, a new probe is trained on the erased states, and so on. Erasing a subspace sets every state's
+component in it to its mean value, leaving all other components untouched. Because the model must predict letters at
+masked positions, where the letter itself is hidden, each round trained two probes, one on visible and one on masked
+nucleotides, and erased the directions of both. The directions were found on three of the five validation folds and
+every effect was measured on the other two.
+
+The erased directions were kept in the order they were found, and we measured the drop in masked-nucleotide accuracy
+at each codon position, on training species and separately on held-out species, after erasing the first $k$ of them, for $k = 8, 16, 32, 64, 96$ and $128$ (half of the
+256 dimensions). Each targeted erasure was compared with 20 erasures of $k$ random directions. We conclude that the
+model uses the frame if, at every dose $k$, the targeted drop exceeds all 20 random drops, at each codon position and
+in all three seeds. We also probed the later layers after erasure, to see whether the frame is rebuilt. Before
+running the test, we predicted the largest drop at codon position~3 in the natural arm and at position~2 in the
+harmonised arm.
+
+The procedure was amended twice, each time after an earlier run had revealed a flaw and before the run it affects;
+both full runs are reported. After a trial on one model, the single probe per round was split into the two probes
+described above, and the dose-response reading replaced a single complete erasure, which the trial never reached. After the first full run,
+we found that the random control, drawn perpendicular to the whole 128-dimensional erased subspace as first
+declared, was not random at large doses: at $k = 128$ every draw was the same complementary subspace. In the rerun
+the random directions were drawn uniformly, which makes the control harder to beat, since a random direction then
+shares part of its length with the frame subspace.
+
+\subsection{Declaring analyses in advance}
+\label{sec:predeclared}
+% DECISIONS header, 18, 19, 20
+Every choice that could change a result (species, corpus rules, model, analyses, reading rules and predictions) was
+recorded in a decision log before its effect on any model result was known, and each entry was committed with a
+timestamp before the corresponding analysis was run. Choices made after seeing a result are labelled post hoc in the
+log and in this paper. Results that contradict a prediction, or that come from a run later amended, are reported.
