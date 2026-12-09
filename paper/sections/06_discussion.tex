@@ -1,13 +1,75 @@
-% DISCUSSION -- interpretation, written after Results. About 1 page.
+% DISCUSSION -- first draft, built from the author's interpretation of the results (2026-12-09) and DECISIONS.md.
 % Its job: say what the findings mean, how far they go, and what they do not show.
-%   D1. A ladder of abstraction: frame then amino acid; what the harmonised arm adds.
-%   D2. Used, not just decodable: what erasure shows, why the drop is a lower bound (rebuild in
-%       layers 6-7), and why the failed predictions are informative.
-%   D3. "Evolution" in the geometry is composition: why this is a result, not a failure, and what it
-%       warns against.
-%   D4. Limitations: small model, 15 species, one gene for chimeras, probe transfer to cytochrome c,
-%       first stage-B control was degenerate (reported).
-%   D5. What would come next.
+% Rule: every interpretation is marked as such ("suggests", "is consistent with"); only Results makes claims of fact.
 \section{Discussion}
 \label{sec:discussion}
-\todo{draft after Results}
+
+\paragraph{A ladder of abstraction, in depth and in time.}
+The model reads the reading frame before the amino acid, both along its layers and during training. This order is
+the one the genetic code imposes: an amino acid is defined by a codon, and a codon can only be read once the frame is
+known, since a shift of a single nucleotide changes every codon that follows. The frame, by contrast, is a simple
+statistical pattern, a period of three in the composition of coding sequences, that can be detected before anything
+is known about what codons mean. The erasure experiment adds an asymmetry consistent with this dependency: erasing the
+frame at layer~5 also lowered the amino-acid probe at that layer, whereas erasing the amino-acid directions left
+the frame readable (\cref{sec:res_causal}). This is consistent with a model that computes the amino acid from the
+frame, but it does not show it: the check has no random control, and both could depend on a third quantity. In the harmonised arm, where third positions
+carry no species habit, the two readouts appear together and later, which suggests that the codon habits of natural
+DNA make the frame easier to find; we did not test this.
+
+\paragraph{Used, not only readable.}
+A probe shows that information can be read from a layer, not that the model relies on it
+\citep{elazar2021amnesic}. Erasing the frame directions harmed the prediction of masked nucleotides more than erasing
+as many random directions, at every dose and in every seed of the natural arm, so the model uses the frame it
+encodes at layer~5. The size of the effect, a few accuracy points, is a lower bound on this dependence: the erasure is
+linear and never complete, and the later layers partly rebuild the frame. The harmonised arm, which rebuilds the frame
+almost entirely at the next layer, shows the effect at moderate doses only, as expected if rebuilding compensates
+for the erasure. Two results did not match our expectations. Codon position~3 was the least affected position in both
+arms, whereas we had predicted the largest drop there in the natural arm, reasoning that predicting a third position
+requires knowing that it is one; we have no tested explanation for this. And erasing the amino-acid directions never
+harmed the model more than random directions, although the amino acid is readable at layer~5: the model may not
+need it at that layer, or may recompute it at layers 6--8, where it is again readable after erasure (0.88--0.99).
+Neither reading can be told apart with our data.
+
+\paragraph{The model's sense of species is composition.}
+The species geometry of the model follows the tree, but never better than counting what the proteins are made of.
+We do not see this as a failure of the model. Its training objective, recovering a hidden nucleotide from its
+neighbours, never requires knowing how species are related; knowing which species a gene comes from helps only
+through that species' habits of composition, and composition is what the model's geometry retains. Three
+observations support this reading. The natural model's geometry tracks the tree no better than its untrained version,
+so the little phylogenetic signal it shows was not learned: the mean of a gene's states already depends on its letter
+counts, even in a random network. The placement of held-out species moves, across layers, from the placement given by
+nucleotide composition to the one given by protein composition, without going beyond it. And chimeric genes move
+gradually between their parents, as a mixture of compositions would, rather than switching at a boundary between
+kingdoms; their occasional isolation from real genes follows from being chimeric, not from mixing kingdoms.
+
+The practical lesson concerns how such claims are tested. A model whose internal distances correlate with a
+phylogeny has not thereby learned evolution: in our corpus, amino-acid and dipeptide composition alone reach
+$\rho = +0.70$ over 15 species and $+0.93$ over 5 plants, whereas nucleotide composition (GC3) reaches only
+$+0.05$. Claims that genomic language models learn phylogenetic or evolutionary structure should therefore be
+compared with composition baselines, including protein-level ones, and with an untrained model of the same
+architecture. Such claims are currently made without these controls: embeddings of a large generative genomic model
+have been reported to separate six taxonomic groups in a two-dimensional projection, with no composition or
+untrained baseline \citep{wu2025generator}; and in an analysis of Evo~2, the subspace found to encode bacterial
+phylogeny was itself predicted at a correlation of about 0.9 by genome-wide nucleotide statistics up to 4-mers,
+a result its authors used to interpret the subspace rather than as a baseline \citep{pearce2025phylogeny}.
+
+\paragraph{Limitations.}
+First, scale: our model has 6.3 million parameters and was trained on 11 species; large genomic language models are
+orders of magnitude larger and trained on hundreds of genomes, and we cannot say whether they go beyond composition.
+Second, the number of species limits every test of species geometry: 15 species give 105 pairs but only 13 distinct
+divergence times, and only four species were held out. Third, our measures look at species through gene-level means
+and linear readouts. Averaging the states of a gene discards how they vary along it, and information about species
+could exist at the level of single nucleotides or in a nonlinear form that we did not test; our conclusion holds for
+the representations we measured. Fourth, the corpus keeps only families present in almost all species, which are
+ancient and conserved; the pairwise family set gave the same picture, but fast-evolving genes may behave differently.
+Fifth, the chimeras rest on a single gene, on which the animal--plant probe transfers poorly. Sixth, the causal test
+covers one layer, uses a linear erasure that is never complete, and was amended twice after earlier runs revealed
+flaws; the amendments were declared before the runs they affect, and both full runs are reported. Finally, the
+harmonised DNA has statistics that no real genome has, so differences between the two arms may partly reflect this
+unusual input.
+
+\paragraph{Future work.}
+The same protocol, with the same baselines, could be applied to large pretrained genomic language models. Within our
+setting, three extensions follow directly: analyses at the level of single nucleotides rather than gene means; the
+erasure at every layer, to locate where the frame is first used; and the replication on the second gene that we held
+out of training for this purpose.

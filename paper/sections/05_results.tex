@@ -78,7 +78,10 @@ Three further observations, which hold for both runs since their targeted erasur
 result. First, the erasure is never complete: after 128 dimensions a probe
 still reads codon position at 0.42--0.46 in the natural arm (floor 0.38) and at 0.58--0.68 in the harmonised arm.
 Second, the later layers partly rebuild what was erased: the frame probe reads 0.72--0.83 at layers 6--8 in the
-natural arm and 0.97--0.99 in the harmonised arm. Third, our predictions were not confirmed: the largest drop is at
+natural arm and 0.97--0.99 in the harmonised arm. The two erasures also differ in their side effects:
+erasing the frame lowers the amino-acid probe at layer~5 by 7.4 to 10.2 accuracy points in the natural arm
+(from 0.79--0.87 to 0.69--0.79, visible nucleotides) and by 1.1 to 3.8 points in the harmonised arm, whereas
+erasing the amino-acid directions leaves the frame readable (0.98--1.00). This check has no random control. Third, our predictions were not confirmed: the largest drop is at
 codon position~2 in the natural arm and position~1 in the harmonised arm, and position~3 is the least affected in
 both, whereas we had predicted position~3 and position~2 respectively. Erasing the amino-acid directions, by
 contrast, never harmed the model more than random directions in the first run (natural arm, 0 of 36 cases at 8 to
