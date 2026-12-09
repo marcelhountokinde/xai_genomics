@@ -14,11 +14,32 @@ layer~6 (0.97--0.98) to layers 7--8 (0.99). The untrained models stay at the flo
 0.38--0.40, amino acid 0.19), so these readouts are learned, not produced by the architecture alone. The probes
 transfer to the four held-out species with almost no loss (at most 0.04 below the training species, natural arm).
 
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_probes_by_layer}
+  \caption{\textbf{Reading frame before amino acid.} Accuracy of linear probes predicting the codon
+  position (left) and the encoded amino acid (right) of each nucleotide from its state at each layer
+  (layer 0 = embedding), at the best checkpoint. Probes are evaluated on gene families not used to
+  train them (5-fold cross-validation by family). Lines: mean over 3 training seeds; bands: min--max.
+  Dashed line: accuracy of always giving the most frequent answer for the nucleotide's own letter.}
+  \label{fig:probes}
+\end{figure}
+
+
 The same order appears during training (\cref{fig:kinetics}). In the natural arm, codon position becomes readable
 at the deepest layers between 500 and 1,000 steps (layer~8: 0.44 then 0.91), while the amino acid follows between
 1,000 and 2,000 steps (layer~8: 0.55 then 0.86). Both readouts appear first at the deepest layers and reach
 shallower layers as training continues: codon position at layer~5 rises from 0.59 at 1,000 steps to 0.98 at 8,000.
 In the harmonised arm both readouts appear later, together, between 1,000 and 2,000 steps.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_probes_over_training}
+  \caption{\textbf{The reading frame emerges before the amino acid during training.} The probes of
+  \cref{fig:probes} applied to checkpoints saved during training (natural arm; mean over 3 seeds;
+  cell values in \%). ``best'': checkpoint with the lowest validation loss.}
+  \label{fig:kinetics}
+\end{figure}
 
 \subsection{The model uses the reading frame}
 \label{sec:res_causal}
@@ -31,6 +52,19 @@ Erasing the same number of uniformly random directions costs at most 0.1--0.2 po
 random drops at every dose, codon position and seed (54 of 54 cases). On held-out species the rule holds at
 positions 1 and 2 and fails at position~3 at the largest dose only (51 of 54). In the harmonised arm, the rule holds
 at doses 16 to 64 but not at every dose (46 of 54 cases); it fails mainly at 128 dimensions.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig6_causal_frame}
+  \caption{\textbf{Erasing the reading frame hurts more than erasing random directions.} Drop in
+  masked-nucleotide accuracy at each codon position (percentage points) after erasing, at layer 5, the
+  first $k$ reading-frame directions found by iterative nullspace projection \citep{ravfogel2020null}
+  ($k = 8$ to $128$; training species). Coloured: frame directions, mean over 3 seeds, band min--max.
+  Grey: $k$ uniformly random directions, 20 draws; solid: mean, dashed: worst draw. Second full run
+  (\cref{sec:causal}).}
+  \label{fig:causal}
+\end{figure}
+
 
 The first full run, made before the second amendment (\cref{sec:causal}), gave the same targeted drops, since the
 erasure procedure is deterministic, but did not meet the rule: its random control, drawn perpendicular to all 128
@@ -57,6 +91,20 @@ composition over all 15 species ($\rho = +0.70$) and dipeptides for the animals 
 with amino-acid composition), with one exception, nucleotide pairs in harmonised plants ($+0.95$). Composition in
 nucleotides alone is weak over all 15 species (GC3: $+0.05$).
 
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig3_geometry_vs_tree}
+  \caption{\textbf{Species geometry never goes beyond composition.} Spearman Mantel correlation between
+  the distances separating species in each layer and their divergence times, at the best checkpoint,
+  for each arm on its own DNA. Distances are computed per gene family and summarised by the median over
+  the families present in every species of the test (80, 143 and 212 families). Lines: mean over 3
+  seeds; bands: min--max. Dashed lines: best composition baseline for each arm, computed on the same
+  families (all species: amino-acid composition; animals: dipeptides; plants: dipeptides, tied with
+  amino-acid composition, for the natural arm, and nucleotide pairs for the harmonised arm).}
+  \label{fig:geometry}
+\end{figure}
+
+
 The natural model reading natural DNA reaches $\rho = +0.29$ to $+0.38$ over all 15 species across layers, no more
 than its untrained version ($+0.35$ to $+0.37$); it reaches $+0.30$ to $+0.48$ on animals and $+0.71$ to $+0.92$ on
 plants. The harmonised model reading harmonised DNA rises from $+0.50$ to $+0.70$ over all 15 species, against
@@ -79,6 +127,17 @@ balanced accuracy of 0.94 at layers 7--8 against 0.71--0.78 for the untrained mo
 calls ``animal'' differs from the untrained model's by at most 0.06, so its answer for the fungi is not attributable
 to learning.
 
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.64\linewidth]{fig4_honeybee}
+  \caption{\textbf{Placement of a held-out species.} Rank of \textit{Drosophila} among the training
+  species as seen from the honeybee, which the model never saw during training (1 = nearest), by layer
+  (natural arm). Line: mean over 3 seeds; band: min--max. Dashed lines: the same rank computed from
+  composition baselines.}
+  \label{fig:honeybee}
+\end{figure}
+
+
 \subsection{Chimeric genes glide between their parents}
 \label{sec:res_chimeras}
 % DECISIONS 20
@@ -92,63 +151,7 @@ saw (it calls the zebrafish parent a plant with probability 0.84 on average over
 correctly, its probability of ``plant'' rises with the plant share, more steeply than the geometry but below the
 switch threshold.
 
-% ---- Figures (in the order they are first cited) -------------------------------------------------------------
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{fig1_probes_by_layer}
-  \caption{\textbf{Reading frame before amino acid.} Accuracy of linear probes predicting the codon
-  position (left) and the encoded amino acid (right) of each nucleotide from its state at each layer
-  (layer 0 = embedding), at the best checkpoint. Probes are evaluated on gene families not used to
-  train them (5-fold cross-validation by family). Lines: mean over 3 training seeds; bands: min--max.
-  Dashed line: accuracy of always giving the most frequent answer for the nucleotide's own letter.}
-  \label{fig:probes}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{fig2_probes_over_training}
-  \caption{\textbf{The reading frame emerges before the amino acid during training.} The probes of
-  \cref{fig:probes} applied to checkpoints saved during training (natural arm; mean over 3 seeds;
-  cell values in \%). ``best'': checkpoint with the lowest validation loss.}
-  \label{fig:kinetics}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{fig6_causal_frame}
-  \caption{\textbf{Erasing the reading frame hurts more than erasing random directions.} Drop in
-  masked-nucleotide accuracy at each codon position (percentage points) after erasing, at layer 5, the
-  first $k$ reading-frame directions found by iterative nullspace projection \citep{ravfogel2020null}
-  ($k = 8$ to $128$; training species). Coloured: frame directions, mean over 3 seeds, band min--max.
-  Grey: $k$ uniformly random directions, 20 draws; solid: mean, dashed: worst draw. Second full run
-  (\cref{sec:causal}).}
-  \label{fig:causal}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{fig3_geometry_vs_tree}
-  \caption{\textbf{Species geometry never goes beyond composition.} Spearman Mantel correlation between
-  the distances separating species in each layer and their divergence times, at the best checkpoint,
-  for each arm on its own DNA. Distances are computed per gene family and summarised by the median over
-  the families present in every species of the test (80, 143 and 212 families). Lines: mean over 3
-  seeds; bands: min--max. Dashed lines: best composition baseline for each arm, computed on the same
-  families (all species: amino-acid composition; animals: dipeptides; plants: dipeptides, tied with
-  amino-acid composition, for the natural arm, and nucleotide pairs for the harmonised arm).}
-  \label{fig:geometry}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.64\linewidth]{fig4_honeybee}
-  \caption{\textbf{Placement of a held-out species.} Rank of \textit{Drosophila} among the training
-  species as seen from the honeybee, which the model never saw during training (1 = nearest), by layer
-  (natural arm). Line: mean over 3 seeds; band: min--max. Dashed lines: the same rank computed from
-  composition baselines.}
-  \label{fig:honeybee}
-\end{figure}
-
-\begin{figure}[t]
+\begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{fig5_chimeras}
   \caption{\textbf{Chimeras glide between their parents.} Chimeric cytochrome~\textit{c} genes (a gene
