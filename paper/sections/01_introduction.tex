@@ -1,13 +1,44 @@
-% INTRODUCTION -- written after Methods, Results and Discussion. About 1 page.
-% Its job: take the reader from a question they care about to our three findings.
-% Classic shape (the "funnel"):
-%   P1. The broad question: genomic language models are trained only to fill in missing letters, yet
-%       are said to learn biology. What, concretely, do their internal layers build?
-%   P2. Why it is hard to answer: probes show what is decodable, not what is used; geometry can follow
-%       the species tree for trivial reasons (composition). -> need strong baselines and interventions.
-%   P3. What we do (one paragraph): small model, 15 species, two arms (natural / codon-harmonised),
-%       analyses declared before running them.
-%   P4. Contributions, as a short list (3-4 items), each pointing to a figure.
+% INTRODUCTION -- first draft (2026-12-09), built from the author's motivation and the results.
+% Shape: the funnel. Broad question -> why it is hard -> what we do -> contributions, each with its figure.
 \section{Introduction}
 \label{sec:intro}
-\todo{write after Results and Discussion}
+
+A human, a fish and a flowering plant share a common ancestor. Everything that separates them was written, over more
+than a billion years, into their DNA, part of it into the genes that code for proteins. Genomic language
+models are now trained on exactly this text: shown DNA with some nucleotides hidden, they learn to fill the gaps,
+and nothing else \citep{dallatorre2025nucleotide,nguyen2024evo,brixi2025evo2}. Yet they are increasingly described
+as having learned biology along the way, including how species are related
+\citep{wu2025generator,pearce2025phylogeny}. This raises a simple question with no simple answer: when a model learns
+to predict DNA, what does it actually build inside, layer after layer, and how much of it is evolution?
+
+The question is hard for two reasons. First, finding information in a model's layers does not show that the model
+uses it: a probe can read many properties that the model ignores when it makes its predictions
+\citep{belinkov2022probing,elazar2021amnesic}. Second, a geometry that follows the tree of life can arise for trivial
+reasons. Related species have similar nucleotide and protein compositions
+\citep{karlin1995signature,miller2019cam}, so a model that merely counts letters, codons or amino acids will place
+related species close together without having learned anything about their history. A claim that a model has
+learned evolution therefore needs to beat these counts, and an untrained model of the same architecture.
+
+We address both difficulties in a setting small enough to control completely. We trained a transformer of 6.3
+million parameters to predict masked nucleotides in orthologous coding sequences from 11 eukaryotes, and kept four
+more species out of training to test how unseen species are placed. A second set of models was trained on the same
+genes with every codon redrawn among its synonyms, which keeps each protein but erases the codon habits of each
+species. We then opened the models layer by layer with linear probes, compared their species geometry with dated
+divergence times and with composition baselines up to the level of proteins, built chimeric genes that are part
+animal and part plant, and erased a property from the representations to test whether the model uses it. Every
+analysis and its reading rule were written down before they were run.
+
+Our results fall into three findings and one methodological point.
+\begin{itemize}
+  \item \textbf{A ladder of abstraction.} The model reads the reading frame before the amino acid, both across its
+        layers and during training (\cref{fig:probes,fig:kinetics}).
+  \item \textbf{The reading frame is used, not only readable.} Erasing it harms the prediction of masked nucleotides
+        more than erasing as many random directions, at every dose and in every seed (\cref{fig:causal}).
+  \item \textbf{The model's sense of species is composition.} Its species geometry follows the tree of life, but never
+        better than the composition of the encoded proteins, and its placement of unseen species moves from what
+        nucleotide counts predict to what protein counts predict, without going further (\cref{fig:geometry,fig:honeybee}).
+        Chimeric genes move gradually between their parents rather than switching at a boundary between kingdoms
+        (\cref{fig:chimeras}).
+  \item \textbf{A test for such claims.} Composition baselines at the level of proteins, an untrained model and a
+        codon-harmonised input together separate what a genomic model has learned from what counting would give.
+\end{itemize}

@@ -53,6 +53,15 @@ untrained baseline \citep{wu2025generator}; and in an analysis of Evo~2, the act
 bacterial phylogeny were predicted at a correlation of about 0.9 by genome-wide nucleotide statistics up to 4-mers,
 a result its authors used to interpret the subspace rather than as a baseline \citep{pearce2025phylogeny}.
 
+\paragraph{Unfamiliar inputs.}
+Chimeras also bear on how a model treats inputs unlike anything it was trained on. Their representations often fall
+far from every real gene, so the model's geometry marks them as unusual, although for being chimeric rather than for
+mixing kingdoms. A linear readout built on the same representations, by contrast, still names a kingdom with high
+confidence for most mixtures. A system that relied on such a readout alone would force an unfamiliar input into a
+known category, whereas the geometry itself flags it as atypical. This suggests that distances to real examples, not
+only classifier outputs, are worth monitoring when genomic models meet unusual sequences; we did not test this
+beyond our chimeras.
+
 \paragraph{Limitations.}
 First, scale: our model has 6.3 million parameters and was trained on 11 species; large genomic language models are
 orders of magnitude larger and trained on hundreds of genomes, and we cannot say whether they go beyond composition.
