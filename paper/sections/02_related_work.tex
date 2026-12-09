@@ -14,10 +14,10 @@ Their representations are mostly judged by what they make possible downstream, s
 broad panel of genomic tasks on which no single model dominates \citep{feng2025benchmarking}. % read: abstract
 Models that read codons rather than nucleotides show that synonymous codon choice carries information that amino-acid
 sequences lack, including the species of origin \citep{outeiral2024calm}. % read: abstract
-When the question turns to evolution itself, the evidence is mostly qualitative: embeddings separating taxonomic
-groups in a two-dimensional projection \citep{wu2025generator}, or a subspace of Evo~2 whose geometry tracks bacterial
-phylogeny \citep{pearce2025phylogeny}. Neither compares the model with composition baselines or with an untrained
-model, which is the comparison we make.
+When the question turns to evolution itself, the evidence lacks the two comparisons that would test it, against
+composition baselines and against an untrained model of the same architecture: embeddings separating taxonomic
+groups in a two-dimensional projection \citep{wu2025generator}, or a subspace of Evo~2 whose distances correlate
+with bacterial phylogeny \citep{pearce2025phylogeny}. We make both comparisons.
 
 \paragraph{Probing: decodable is not the same as used.}
 Our ladder of abstraction follows a line of work that reads linguistic properties from the successive layers of
@@ -27,13 +27,14 @@ The limits of such probes are well documented. A probe that is too expressive ca
 accuracy must be compared with controls \citep{hewitt2019control} or replaced by measures of how easily the
 information is extracted \citep{voita2020mdl}; and above all, a property that a probe can read need not be one the
 model uses \citep{belinkov2022probing}. % read: abstract (all three)
-In genomic models, the untrained control has already proved decisive: randomly initialised models are strong
+In genomic models, comparisons with models that were never pretrained, or with raw encodings of the sequence, have
+already proved decisive: randomly initialised models are strong
 baselines across many genomic tasks \citep{vishniakov2026tokenization}, probed representations of pretrained models
 offer little over one-hot encoded sequences for regulatory genomics \citep{tang2025representational}, % read: abstract (both)
-and layer-wise probes of a generative DNA model separate it from models trained on each task from random
-initialisation only from the fourth of its twelve layers onwards \citep{mclaughlin2026probing}. % read: full text
-Sparse dictionaries learned on two DNA models, one of them close to ours in size (HyenaDNA, eight layers of width
-256), contain period-three reading-frame features that fire in coding sequence, within a vocabulary dominated by
+and in a generative DNA model, layer-wise probes outperform those of the same model trained on each task from
+random initialisation only from the fourth of its twelve layers onwards \citep{mclaughlin2026probing}. % read: full text
+Sparse autoencoders, which break a model's states into a dictionary of simpler features, have been trained on two
+DNA models, one of them close to ours in size (HyenaDNA, eight layers of width 256); their dictionaries contain period-three reading-frame features that fire in coding sequence, within a vocabulary dominated by
 local motifs and composition, in which features of regulatory logic are rare \citep{denvis2026sae}. % read: full text
 That a DNA model represents the reading frame is therefore not new; what we add is its order relative to the amino
 acid, in depth and in training time, and a test of whether it is used. We follow the recommendations above with
@@ -52,8 +53,8 @@ dictionaries of features. Such features have been checked against an untrained m
 very recently, tested causally by ablating them, a study that also showed how strongly sequence composition confounds
 the naive validation of features \citep{ali2026causal}; % read: abstract (both)
 ablating interpretable features also harmed probes of splicing and CTCF binding far more than ablating as many random
-features \citep{denvis2026sae}. Our test differs in its target, the reading frame, in what is measured, the model's
-own prediction of masked nucleotides, and in reading the effect over a range of doses.
+features \citep{denvis2026sae}. Our test differs in two ways: its target (the reading frame) and what it
+measures (the model's own prediction of masked nucleotides, rather than separate probes trained on its states).
 We are not aware of a linear erasure of a basic property of coding sequences, such as the reading frame, in a DNA
 model.
 
