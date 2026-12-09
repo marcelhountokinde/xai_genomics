@@ -5,17 +5,18 @@
 \label{sec:related}
 
 \paragraph{Genomic language models and what they are said to learn.}
-Self-supervised models of DNA now span several architectures and scales: masked-nucleotide encoders trained on
+Self-supervised models of DNA now span several architectures and scales: masked language models of DNA trained on
 hundreds of genomes \citep{dallatorre2025nucleotide,zhou2024dnabert2}, long-context models
-\citep{nguyen2023hyenadna}, and generative models trained at genome scale across the tree of life
+\citep{nguyen2023hyenadna}, and generative models trained at genome scale, first on prokaryotes and then across the tree of life
 \citep{nguyen2024evo,brixi2025evo2}. % read: abstract (all five)
 Their representations are mostly judged by what they make possible downstream, such as predicting variant effects
 \citep{benegas2023gpn}, regulatory elements and their conservation across species \citep{karollus2024species}, or a
 broad panel of genomic tasks on which no single model dominates \citep{feng2025benchmarking}. % read: abstract
 Models that read codons rather than nucleotides show that synonymous codon choice carries information that amino-acid
 sequences lack, including the species of origin \citep{outeiral2024calm}. % read: abstract
-When the question turns to evolution itself, the evidence lacks the two comparisons that would test it, against
-composition baselines and against an untrained model of the same architecture: embeddings separating taxonomic
+When the question turns to evolution itself, the two comparisons that would test it, against composition baselines
+and against an untrained model of the same architecture, have not been used as controls in the evidence offered so
+far: embeddings separating taxonomic
 groups in a two-dimensional projection \citep{wu2025generator}, or a subspace of Evo~2 whose distances correlate
 with bacterial phylogeny \citep{pearce2025phylogeny}. We make both comparisons.
 
@@ -38,11 +39,11 @@ DNA models, one of them close to ours in size (HyenaDNA, eight layers of width 2
 local motifs and composition, in which features of regulatory logic are rare \citep{denvis2026sae}. % read: full text
 That a DNA model represents the reading frame is therefore not new; what we add is its order relative to the amino
 acid, in depth and in training time, and a test of whether it is used. We follow the recommendations above with
-linear probes, two floors computed from the labels alone, and the same probes on an untrained model of the same
+linear probes, a floor computed from the labels alone, and the same probes on an untrained model of the same
 architecture.
 
 \paragraph{From readable to used: erasing a property.}
-Iterative nullspace projection removes the linearly readable information about a property from a representation
+Iterative nullspace projection (INLP) removes the linearly readable information about a property from a representation
 \citep{ravfogel2020null}, and amnesic probing turns this into a causal test by measuring how much the model's own
 predictions suffer once the property is erased; applied to BERT, it qualified earlier conclusions drawn from probes
 \citep{elazar2021amnesic}. INLP may need dozens of rounds, which raises the concern that it damages more than the property, and
@@ -68,6 +69,6 @@ a result close in spirit to ours. On the side of codons, a codon language model 
 separate codon usage from the meaning of the protein \citep{heuschkel2026syncodonlm}; % read: abstract
 our harmonised arm addresses the same confusion from the other side, by removing codon usage from the input of a
 nucleotide model. Our contribution is to test, layer by layer and in a model trained on DNA, whether
-species geometry goes beyond nucleotide, codon and protein-level composition, with a codon-harmonised training arm that
-removes species-specific codon habits from the input; we are not aware of a genomic model trained on such recoded
+species geometry goes beyond nucleotide, codon and protein-level composition, with and without species-specific
+codon habits in the training data; we are not aware of a genomic model trained on such recoded
 sequences for this purpose.

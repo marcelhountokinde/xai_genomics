@@ -5,7 +5,8 @@
 \label{sec:discussion}
 
 \paragraph{A ladder of abstraction, in depth and in time.}
-The model reads the reading frame before the amino acid, both along its layers and during training. This order is
+The reading frame becomes readable before the amino acid, along the model's layers and, in natural DNA, during
+training. This order is
 the one the genetic code imposes: an amino acid is defined by a codon, and a codon can only be read once the frame is
 known, since a shift of a single nucleotide changes every codon that follows. The frame, by contrast, is a simple
 statistical pattern, a period of three in the composition of coding sequences, that can be detected before anything
@@ -25,32 +26,32 @@ A probe shows that information can be read from a layer, not that the model reli
 as many random directions, at every dose and in every seed of the natural arm, so the model uses the frame it
 encodes at layer~5. The size of the effect, a few accuracy points, is a lower bound on this dependence: the erasure is
 linear and never complete, and the later layers partly rebuild the frame. The harmonised arm, which rebuilds the frame
-almost entirely at the next layer, shows the effect at moderate doses only, as expected if rebuilding compensates
-for the erasure. Two results did not match our expectations. Codon position~3 was the least affected position in both
+almost entirely at the next layer, shows the effect at moderate doses only, which is consistent with rebuilding
+compensating for the erasure. Two results were unexpected. Codon position~3 was the least affected position in both
 arms, whereas we had predicted the largest drop there in the natural arm, reasoning that predicting a third position
 requires knowing that it is one; we have no tested explanation for this. And erasing the amino-acid directions never
 harmed the model more than random directions, although the amino acid is readable at layer~5: the model may not
 need it at that layer, or may recompute it at layers 6--8, where it is again readable after erasure (0.88--0.99).
 Our data cannot tell these two readings apart.
 
-\paragraph{The model's sense of species is composition.}
+\paragraph{A sense of species no better than composition.}
 The species geometry of the model follows the tree, but never better than counting what the proteins are made of.
 We do not see this as a failure of the model. Its training objective, recovering a hidden nucleotide from its
 neighbours, never requires knowing how species are related; knowing which species a gene comes from helps only
 through that species' habits of composition, and composition is what the model's geometry retains. Three
 observations support this reading. The natural model's geometry tracks the tree no better than its untrained version,
 so the little phylogenetic signal it shows was not learned: the mean of a gene's states already depends on its letter
-counts, even in a random network. The placement of held-out species moves, across layers, from the placement given by
+counts, even in a random network. The placement of the held-out honeybee moves, across layers, from the placement given by
 nucleotide composition to the one given by protein composition, without going beyond it. And chimeric genes move
 gradually between their parents, as a mixture of compositions would, rather than switching at a boundary between
-kingdoms; their occasional isolation from real genes follows from being chimeric, not from mixing kingdoms.
+kingdoms; their frequent isolation from real genes follows from being chimeric, not from mixing kingdoms.
 
 The practical lesson concerns how such claims are tested. A model whose internal distances correlate with a
 phylogeny has not thereby learned evolution: in our corpus, amino-acid and dipeptide composition alone reach
 $\rho = +0.70$ over 15 species and $+0.93$ over 5 plants, whereas nucleotide composition (GC3) reaches only
-$+0.05$. Claims that genomic language models learn phylogenetic or evolutionary structure should therefore be
+$+0.05$ over the same 15 species. Claims that genomic language models learn phylogenetic or evolutionary structure should therefore be
 compared with composition baselines, including protein-level ones, and with an untrained model of the same
-architecture. Such claims are currently made without these controls: embeddings of a large generative genomic model
+architecture. Such claims have been made without these controls: embeddings of a large generative genomic model
 have been reported to separate six taxonomic groups in a two-dimensional projection, with no composition or
 untrained baseline \citep{wu2025generator}; and in an analysis of Evo~2, the activations in the subspace found to encode
 bacterial phylogeny were predicted at a correlation of about 0.9 by genome-wide nucleotide statistics up to 4-mers,
@@ -60,7 +61,7 @@ a result its authors used to interpret the subspace rather than as a baseline \c
 Chimeras also bear on how a model treats inputs unlike anything it was trained on. Their representations often fall
 far from every real gene, so the model's geometry marks them as unusual, although for being chimeric rather than for
 mixing kingdoms. A linear readout built on the same representations, by contrast, still names a kingdom with high
-confidence for most mixtures. A system that relied on such a readout alone would force an unfamiliar input into a
+confidence for most mixtures in the natural models. A system that relied on such a readout alone would force an unfamiliar input into a
 known category, whereas the geometry itself flags it as atypical. This suggests that distances to real examples, not
 only classifier outputs, are worth monitoring when genomic models meet unusual sequences; we did not test this
 beyond our chimeras.

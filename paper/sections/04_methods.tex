@@ -5,7 +5,7 @@
 \label{sec:methods}
 
 All analyses below were written down, with the rule used to read them, and committed to version control before
-they were run (\cref{sec:predeclared}). Unless stated otherwise, every analysis uses the best checkpoint of each of
+they were run (\cref{sec:predeclared}); those labelled post hoc were decided after seeing earlier results. Unless stated otherwise, every analysis uses the best checkpoint of each of
 the six models (two arms, three seeds) and the 221 validation families, which no model saw during training.
 
 \subsection{Gene representations}
@@ -56,10 +56,11 @@ permutations for the 5 plants).
 
 \paragraph{Baselines.} Composition alone can reproduce part of a phylogeny, and in our corpus it does: even after
 codon harmonisation, the composition left by the proteins is ordered like the tree (\cref{sec:harmonised}). We
-therefore compared the model with simple features computed on the same DNA, the same families and with the same
-distance: nucleotide composition (GC and GC3), codon usage (61 sense codons) and nucleotide $k$-mer spectra
-($k = 1$ to $4$) on natural DNA; amino-acid composition (20 frequencies) and dipeptide composition (400) on both
-kinds of DNA; and the untrained model at the same layer. A layer of a model goes \emph{beyond the baselines} if its
+therefore compared the model with simple features computed on the same DNA the model reads (natural or harmonised),
+the same families and with the same distance: nucleotide composition (GC and GC3), codon usage (61 sense codons),
+nucleotide $k$-mer spectra ($k = 1$ to $4$; $k = 2$ gives dinucleotide frequencies), amino-acid composition (20
+frequencies) and dipeptide composition (400), the last two being identical for both kinds of DNA; and the untrained
+model at the same layer. A layer of a model goes \emph{beyond the baselines} if its
 $\rho$ exceeds that of the best baseline and if the partial Mantel test \citep{smouse1986multiple} controlling for
 that baseline's distances gives $p < 0.05$. Taking the best of all baselines makes this bar deliberately
 conservative. We say that an arm goes beyond the baselines at a layer only if all three seeds do.
@@ -76,13 +77,14 @@ alters.
 % DECISIONS 12, 17, 18
 For each held-out species we read its position in the all-species distance matrix: the nearest training species of
 tomato; the rank of \textit{Drosophila} among the 11 training species as seen from the honeybee (1 = nearest); and
-whether each fungus lies nearer the training animals or the training plants. The expectation, written before any
-result, was that the honeybee would lie nearer \textit{Drosophila} than its composition predicts. After seeing
+whether each fungus lies nearer the training animals or the training plants. The expectations written before any
+result included that the honeybee would lie nearer \textit{Drosophila} than its composition (GC3) predicts, and that
+the fungi would lie nearer the animals, with which they share a more recent ancestor, than the plants. After seeing
 that protein-level composition was the strongest baseline in the geometry tests, we added, and labelled as post hoc,
 a check of every placement against every baseline, including amino-acid and dipeptide composition. We also trained
-a linear probe to separate animal from plant genes (one vector per gene), weighting the two classes equally, and
-report what it answers for the fungi, which belong to neither class, compared with the same probe on the untrained
-model.
+a linear probe to separate animal from plant genes (one vector per gene) and report what it answers for the fungi,
+which belong to neither class, compared with the same probe on the untrained model. Because the training species
+are seven animals and four plants, we weighted the two classes equally, a choice also made post hoc.
 
 \subsection{Chimeric genes}
 \label{sec:chimeras_methods}
@@ -95,7 +97,7 @@ took its codons from the second parent, the rest from the first; the cut always 
 orientations were built, so that the effect of the share can be separated from the effect of position in the gene.
 We used three animal $\times$ plant pairs (human $\times$ \textit{Arabidopsis}, \textit{Drosophila} $\times$ maize,
 zebrafish $\times$ soybean) and two animal $\times$ animal controls (\textit{Ciona} $\times$ \textit{Nematostella},
-matched to the first pairs in protein identity, and human $\times$ \textit{Drosophila}).
+matched to the animal $\times$ plant pairs in protein identity, and human $\times$ \textit{Drosophila}).
 
 Each model read its own kind of DNA (the harmonised models read chimeras built from recoded parents). Each
 chimera's mean state at each layer was standardised with the statistics of the validation genes and compared
@@ -125,7 +127,9 @@ The erased directions were kept in the order they were found, and we measured th
 at each codon position, on training species and separately on held-out species, after erasing the first $k$ of them, for $k = 8, 16, 32, 64, 96$ and $128$ (half of the
 256 dimensions). Each targeted erasure was compared with 20 erasures of $k$ random directions. We conclude that the
 model uses the frame if, at every dose $k$, the targeted drop exceeds all 20 random drops, at each codon position and
-in all three seeds. We also probed the later layers after erasure, to see whether the frame is rebuilt. Before
+in all three seeds. We also probed the later layers after erasure, to see whether the frame is rebuilt. The same
+procedure was applied to the amino-acid directions, with its own random control, in the first of the two full runs
+described below. Before
 running the test, we predicted the largest drop at codon position~3 in the natural arm and at position~2 in the
 harmonised arm.
 
@@ -141,6 +145,7 @@ shares part of its length with the frame subspace.
 \label{sec:predeclared}
 % DECISIONS header, 18, 19, 20
 Every choice that could change a result (species, corpus rules, model, analyses, reading rules and predictions) was
-recorded in a decision log before its effect on any model result was known, and each entry was committed with a
+recorded in a decision log, and, except for the choices labelled post hoc, before its effect on any model result
+was known; each entry was committed with a
 timestamp before the corresponding analysis was run. Choices made after seeing a result are labelled post hoc in the
 log and in this paper. Results that contradict a prediction, or that come from a run later amended, are reported.

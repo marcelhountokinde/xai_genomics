@@ -736,3 +736,22 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   0.30 -> 0.72 at layer 8). Both readouts appear first at the deepest layers and reach shallower layers later
   (natural codon position at layer 5: 0.59 at 1k, 0.84 at 2k, 0.92 at 4k, 0.98 at 8k). The title of figure 2 was
   changed accordingly ("The reading frame emerges before the amino acid during training"). No analysis changes.
+- Cross check of stage B, first run (POST HOC extraction, 2026-12-09, from results/causal/inlp.csv, round 0, and
+  rebuild.csv; no new computation): amino-acid probe at layer 5, visible letters, intact -> after erasing the frame
+  subspace: natural s1/s2/s3 0.868 -> 0.793, 0.815 -> 0.741, 0.794 -> 0.692 (drops 7.4-10.2 points); harmonised
+  0.983 -> 0.972, 0.851 -> 0.813, 0.860 -> 0.822 (1.1-3.8 points). The reverse erasure leaves the frame at
+  0.98-1.00. This check has no random control, so the drop is not attributable to the frame alone.
+- Full read-through of the paper (2026-12-09, no new computation; two values read from results/analysis with a
+  read-only script, best checkpoint, mean over 3 seeds):
+  - Confusion measure of section 16, case 3 (natural model): masked-letter accuracy at codon positions 1/2/3,
+    training species, natural DNA 0.454/0.470/0.463 -> recoded DNA 0.399/0.445/0.348 (held-out species
+    0.429/0.474/0.460 -> 0.398/0.454/0.344). Reference: harmonised models on their own validation windows
+    (section 15) 0.417/0.456/0.353.
+  - Epsilon tie-break (section 4.1), main settings: rho moves by up to 0.255 (models) and 0.228 (baselines). Comparing
+    rho_eps with the best rho_eps among the model-free baselines and the untrained model: no arm exceeds it in all 3
+    seeds at any layer; at most 2 of 3 (harmonised arm, all 15, layer 7) and 1 of 3 (same, layer 8). No partial
+    Mantel for this setting (rho only, as declared in section 17).
+  - Paper text aligned with this log and the code: nucleotide baselines are computed on the DNA each model reads
+    (natural or harmonised), as src/analyze.py does; the equal class weighting of the lineage probe is post hoc
+    (section 18); the fungi expectation of section 12, not met in the natural arm, is now stated; the species rule
+    is said to have been adjusted after its first outputs (section 6).

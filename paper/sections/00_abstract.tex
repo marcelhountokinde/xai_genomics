@@ -1,14 +1,16 @@
-% ABSTRACT -- written LAST. About 150-200 words, one paragraph, no citations.
-% Its job: let a reader decide in 30 seconds whether the paper is for them.
-% Plan (one sentence each):
-%   1. Context: what nucleotide language models are, and the open question about what they learn.
-%   2. What we did: a small self-supervised transformer on orthologous CDS from 15 species, natural vs
-%      codon-harmonised, opened layer by layer with probes, geometry against the dated tree, chimeras,
-%      and a causal erasure.
-%   3. Finding 1: a ladder -- reading frame (layer 5) before amino acid (layers 6-7), both emerging early.
-%   4. Finding 2: the frame is used (erasing it hurts more than random directions).
-%   5. Finding 3: species geometry tracks evolution, but never beyond composition baselines.
-%   6. Take-away: what this means for reading "evolution" out of genomic model internals.
+% ABSTRACT -- first draft (2026-12-09), written last. One paragraph, no citations, about 190 words.
+% Plan: context -> question -> what we did -> three findings -> take-away.
 \begin{abstract}
-\todo{write last}
+Genomic language models learn to predict DNA from its context, and are increasingly said to capture biology,
+including how species are related. We asked what such a model builds, layer by layer, and how much of it goes beyond
+what counting would give. We trained small transformers to predict masked nucleotides in orthologous coding sequences
+from 11 eukaryotes, and a second set on the same genes with every codon redrawn among its synonyms, which keeps the
+proteins but erases each species' codon habits. Linear probes reveal a ladder of abstraction: the reading frame becomes
+readable before the amino acid, across layers and, in natural DNA, during training. Erasing the reading-frame
+directions from a middle layer of the natural models harms the prediction of masked nucleotides more than erasing as
+many random directions, at every dose and in every seed, so the model uses the frame it encodes. The distances between species in the model's layers follow
+their divergence times, but never better than the composition of the encoded proteins, and in natural DNA no better
+than an untrained model; unseen species are placed no further than composition places them, and chimeric
+animal--plant genes move gradually between their parents rather than switching at a boundary. Claims
+that genomic models learn evolution should be tested against protein-level composition and untrained models.
 \end{abstract}

@@ -1,3 +1,20 @@
-% REPRODUCIBILITY -- short. Code, data sources, environment, and the pre-declaration history.
+% REPRODUCIBILITY -- short. Where the code, data and models are, how a reader rebuilds every number, and what will
+% not be identical on a rerun.
 \section*{Reproducibility statement}
-\todo{code and data availability; every analysis was declared in DECISIONS.md and committed before it was run}
+\label{sec:reproducibility}
+
+The code, the configuration files and the decision log are available at \url{https://github.com/USERNAME/REPO}\todo{repository URL}
+under the MIT licence. The log (\texttt{DECISIONS.md}) and its commit history show when each choice was fixed
+relative to the runs it governs (\cref{sec:predeclared}). Every result in this paper is produced by scripts in that
+repository: the corpus from the RefSeq annotations listed in \cref{tab:species}, downloaded and filtered by the
+scripts, with orthogroups from OrthoFinder~3.2 \citep{emms2019orthofinder}; the divergence times from the TimeTree
+export stored with the code \citep{kumar2022timetree}; the analyses from the activations of each layer; and each
+figure from the result tables by a single script (\texttt{src/figures.py}), without running a model. The local
+software environment is pinned in \texttt{environment.yml}; training, extraction and the causal test ran in Kaggle's standard
+image. All random seeds are fixed and recorded in the log. Each of the six training runs took about 3 hours on one
+cloud GPU. Training on a GPU with mixed precision is not bit-for-bit deterministic, so a rerun should give close
+but not identical numbers; the three seeds per arm show how much the results move with the initialisation. The
+packed corpus is available at \url{https://www.kaggle.com/datasets/marcelhountokinde/xai-genomics-v1} and the trained
+checkpoints of the six runs at \url{https://www.kaggle.com/datasets/marcelhountokinde/xai-genomics-runs}; the
+per-gene mean activations of every layer, the probe scores and all result tables, from which every figure is drawn,
+are at \url{https://www.kaggle.com/datasets/marcelhountokinde/xai-genomics-results}.

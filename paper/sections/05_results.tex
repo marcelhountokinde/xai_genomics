@@ -4,6 +4,8 @@
 \section{Results}
 \label{sec:results}
 
+Unless stated otherwise, numbers are means over the three seeds of an arm, at the best checkpoint.
+
 \subsection{The model builds the reading frame, then the amino acid}
 \label{sec:res_ladder}
 % DECISIONS 17; results/analysis/probes_summary.csv
@@ -19,8 +21,9 @@ transfer to the four held-out species with almost no loss (at most 0.04 below th
   \includegraphics[width=\linewidth]{fig1_probes_by_layer}
   \caption{\textbf{Reading frame before amino acid.} Accuracy of linear probes predicting the codon
   position (left) and the encoded amino acid (right) of each nucleotide from its state at each layer
-  (layer 0 = embedding), at the best checkpoint. Probes are evaluated on gene families not used to
-  train them (5-fold cross-validation by family). Lines: mean over 3 training seeds; bands: min--max.
+  (layer 0 = embedding), at the best checkpoint, for both arms, each reading its own kind of DNA (training
+  species). Probes are evaluated on gene families not used to train them (5-fold cross-validation by family).
+  Lines: mean over 3 training seeds; bands: min--max.
   Dashed line: accuracy of always giving the most frequent answer for the nucleotide's own letter.}
   \label{fig:probes}
 \end{figure}
@@ -60,7 +63,8 @@ at doses 16 to 64 but not at every dose (46 of 54 cases); it fails mainly at 128
   \caption{\textbf{Erasing the reading frame hurts more than erasing random directions.} Drop in
   masked-nucleotide accuracy at each codon position (percentage points) after erasing, at layer 5, the
   first $k$ reading-frame directions found by iterative nullspace projection \citep{ravfogel2020null}
-  ($k = 8$ to $128$; training species). Coloured: frame directions, mean over 3 seeds, band min--max.
+  ($k = 8$ to $128$; training species). Top row: natural arm; bottom row: harmonised arm. Coloured: frame
+  directions, mean over 3 seeds, band min--max.
   Grey: $k$ uniformly random directions, 20 draws; solid: mean, dashed: worst draw. Second full run
   (\cref{sec:causal}).}
   \label{fig:causal}
@@ -74,18 +78,19 @@ targeted erasure there (natural arm, largest random drop 6.2, 7.9 and 5.8 points
 dimensions. At 8 to 64 dimensions the
 targeted drop already exceeded all random drops in every case of the natural arm (36 of 36).
 
-Three further observations, which hold for both runs since their targeted erasure is the same, qualify the main
-result. First, the erasure is never complete: after 128 dimensions a probe
-still reads codon position at 0.42--0.46 in the natural arm (floor 0.38) and at 0.58--0.68 in the harmonised arm.
-Second, the later layers partly rebuild what was erased: the frame probe reads 0.72--0.83 at layers 6--8 in the
-natural arm and 0.97--0.99 in the harmonised arm. The two erasures also differ in their side effects:
-erasing the frame lowers the amino-acid probe at layer~5 by 7.4 to 10.2 accuracy points in the natural arm
+Three further observations qualify the main result; they concern the targeted erasure, which is the same in both
+runs. First, the erasure is never complete: after 128 dimensions a probe still reads codon position at 0.42--0.46
+in the natural arm (floor 0.38) and at 0.58--0.68 in the harmonised arm. Second, the later layers partly rebuild
+what was erased: the frame probe reads 0.72--0.83 at layers 6--8 in the natural arm and 0.97--0.99 in the
+harmonised arm. Third, our predictions were not confirmed: the largest drop is at codon position~2 in the natural
+arm and position~1 in the harmonised arm, and position~3 is the least affected in both, whereas we had predicted
+position~3 and position~2 respectively.
+
+Erasing the amino-acid directions, by contrast, never harmed the model more than random directions in the first run
+(natural arm, 0 of 36 cases at 8 to 64 dimensions); it was not rerun. The two erasures also differ in their side
+effects: erasing the frame lowers the amino-acid probe at layer~5 by 7.4 to 10.2 accuracy points in the natural arm
 (from 0.79--0.87 to 0.69--0.79, visible nucleotides) and by 1.1 to 3.8 points in the harmonised arm, whereas
-erasing the amino-acid directions leaves the frame readable (0.98--1.00). This check has no random control. Third, our predictions were not confirmed: the largest drop is at
-codon position~2 in the natural arm and position~1 in the harmonised arm, and position~3 is the least affected in
-both, whereas we had predicted position~3 and position~2 respectively. Erasing the amino-acid directions, by
-contrast, never harmed the model more than random directions in the first run (natural arm, 0 of 36 cases at 8 to
-64 dimensions); it was not rerun.
+erasing the amino-acid directions leaves the frame readable (0.98--1.00). This check has no random control.
 
 \subsection{Species geometry follows composition}
 \label{sec:res_geometry}
@@ -93,8 +98,8 @@ contrast, never harmed the model more than random directions in the first run (n
 The distances between species in the model's layers do follow the dated tree, but no arm goes beyond the composition
 baselines at any layer (\cref{fig:geometry}). The best baseline is always at the level of proteins: amino-acid
 composition over all 15 species ($\rho = +0.70$) and dipeptides for the animals ($+0.70$) and plants ($+0.93$, tied
-with amino-acid composition), with one apparent exception, nucleotide pairs in harmonised plants ($+0.95$), which in harmonised DNA reflect the
-proteins alone, since the recoding erased every species-specific codon habit. Composition in
+with amino-acid composition), with one apparent exception, dinucleotide frequencies in harmonised plants ($+0.95$),
+which in harmonised DNA reflect the proteins alone, since the recoding erased every species-specific codon habit. Composition in
 nucleotides alone is weak over all 15 species (GC3: $+0.05$).
 
 \begin{figure}[tbp]
@@ -106,7 +111,8 @@ nucleotides alone is weak over all 15 species (GC3: $+0.05$).
   the families present in every species of the test (80, 143 and 212 families). Lines: mean over 3
   seeds; bands: min--max. Dashed lines: best composition baseline for each arm, computed on the same
   families (all species: amino-acid composition; animals: dipeptides; plants: dipeptides, tied with
-  amino-acid composition, for the natural arm, and nucleotide pairs for the harmonised arm).}
+  amino-acid composition, for the natural arm, and dinucleotide frequencies for the harmonised arm). By the rule
+  of \cref{sec:geometry}, no arm goes beyond the best baseline at any layer.}
   \label{fig:geometry}
 \end{figure}
 
@@ -115,9 +121,15 @@ The natural model reading natural DNA reaches $\rho = +0.29$ to $+0.38$ over all
 than its untrained version ($+0.35$ to $+0.37$); it reaches $+0.30$ to $+0.48$ on animals and $+0.71$ to $+0.92$ on
 plants. The harmonised model reading harmonised DNA rises from $+0.50$ to $+0.70$ over all 15 species, against
 $+0.54$ to $+0.56$ untrained, and comes closest to the rule at layer~7, where 2 of the 3 seeds go beyond the
-baselines ($\rho = +0.70$ against $+0.70$; partial $\rho = +0.23$). The natural model reading recoded DNA tracks the
-tree better than on its own DNA (all 15 species, $+0.49$ to $+0.59$). These conclusions hold for the three distance
-variants and both family sets (within about 0.07), the seeds agree with one another (Mantel $\rho$ between their
+baselines (mean $\rho = +0.70$, equal to amino-acid composition at two decimals; partial $\rho = +0.23$). The
+natural model reading recoded DNA tracks the tree better than on its own DNA (all 15 species, $+0.49$ to $+0.59$).
+On recoded DNA, its masked-nucleotide accuracy on training species falls from 0.45 to 0.40 at codon position~1 and
+from 0.47 to 0.45 at position~2, about 2 and 1 points below what the harmonised models reach on harmonised DNA
+(0.42 and 0.46). % mlm.csv (natural model, both inputs); harmonised models: DECISIONS 15, validation windows
+These conclusions hold for the three distance variants and both family sets (within about 0.07), and with the
+artefactual tie in the divergence times broken: this moves $\rho$ by up to 0.26 for the models and 0.23 for the
+baselines, yet no arm exceeds the best baseline in all three seeds at any layer (at most 2 of 3, again for the
+harmonised arm over all 15 species at layer~7). The seeds agree with one another (Mantel $\rho$ between their
 species matrices 0.67--1.00, most above 0.85), and two recodings of the harmonised DNA give similar matrices
 (0.83--0.96).
 
@@ -127,9 +139,9 @@ much closer (mean rank 3.3--4.7 at layers 3--6), which met the expectation we ha
 comparison with all baselines shows that amino-acid composition already places \textit{Drosophila} at rank 5 and
 dipeptides at rank 1: the model moves from the placement given by nucleotides towards the one given by proteins, but
 not beyond it. Tomato is nearest to a plant in every arm, layer and seed, already at layer~0. The two fungi lie, on
-average, nearer the plants in the natural arm and nearer the animals in the harmonised arm, in each case on the same
-side as the nucleotide baselines of the DNA read. A linear probe separating animal from plant genes reaches a
-balanced accuracy of 0.94 at layers 7--8 against 0.71--0.78 for the untrained model, but the share of fungal genes it
+average, nearer the plants in the natural arm, contrary to our expectation, and nearer the animals in the harmonised
+arm, in each case on the same side as the nucleotide baselines of the DNA read. In the natural arm, a linear probe
+separating animal from plant genes reaches a balanced accuracy of 0.94 at layers 7--8 against 0.71--0.78 for the untrained model, but the share of fungal genes it
 calls ``animal'' differs from the untrained model's by at most 0.06, so its answer for the fungi is not attributable
 to learning.
 
@@ -149,11 +161,12 @@ to learning.
 % DECISIONS 20
 No chimera switches from one parent to the other, in any model, pair, orientation or layer: every curve is a glide or
 intermediate, its largest step never making more than half of the path (\cref{fig:chimeras}). Chimeras often fall in empty zones, far from any real
-gene, but the controls do so as often as the animal $\times$ plant pairs (for example, harmonised \textit{Ciona}
-$\times$ \textit{Nematostella} in 6 of 6 models at layers 3, 5, 7 and 8, against natural human $\times$
-\textit{Arabidopsis} in 5 of 6 at layer~7), so being far from real genes follows from being chimeric, not from
-mixing two kingdoms. The animal--plant probe does not transfer reliably to cytochrome~\textit{c}, a gene it never
-saw (it calls the zebrafish parent a plant with probability 0.84 on average over layers); where it reads both parents
+gene, but the controls do so as often as, or more often than, the animal $\times$ plant pairs (in the natural
+models, human $\times$ \textit{Drosophila} in 4 to 5 of 6 models at layers 4--8, against human $\times$
+\textit{Arabidopsis} in 5 of 6 at layer~7; in the harmonised models, \textit{Ciona} $\times$ \textit{Nematostella}
+in 6 of 6 at layers 3, 5, 7 and 8), so being far from real genes follows from being chimeric, not from mixing two
+kingdoms. The animal--plant probe does not transfer reliably to cytochrome~\textit{c}, a gene it never saw (in the
+natural models, it calls the zebrafish parent a plant with probability 0.84 on average over layers); where it reads both parents
 correctly, its probability of ``plant'' rises with the plant share, more steeply than the geometry, but its largest step remains about a
 third of the total change, below the 0.5 of a switch. Its confidence is nevertheless high at intermediate shares (30--70\% plant: 0.75--0.99 in
 the natural models, 0.57--0.85 in the harmonised ones), including for the animal $\times$ animal controls, where its
@@ -163,10 +176,11 @@ answer, ``animal'', is correct.
   \centering
   \includegraphics[width=\linewidth]{fig5_chimeras}
   \caption{\textbf{Chimeras glide between their parents.} Chimeric cytochrome~\textit{c} genes (a gene
-  held out of training) built by exchanging codon-aligned segments between two parents. x: share of the
-  sequence taken from the second parent; y: position of the chimera's state on the straight route
-  between the two parents (0 = first parent, 1 = second). Grey: each seed and orientation; blue: mean;
-  dotted: straight route. Top: animal $\times$ plant pair; bottom: animal $\times$ animal control.
-  Layer 0 serves as the composition reference.}
+  held out of training) built by exchanging codon-aligned segments between two parents, read by the
+  natural models at layers 0, 5 and 8. x: share of the sequence taken from the second parent; y: position
+  of the chimera's state on the straight route between the two parents (0 = first parent, 1 = second).
+  Grey: each seed and orientation; blue: mean; dotted: straight route. Top: human $\times$
+  \textit{Arabidopsis} (animal $\times$ plant); bottom: \textit{Ciona} $\times$ \textit{Nematostella}
+  (animal $\times$ animal control). Layer 0 serves as the composition reference.}
   \label{fig:chimeras}
 \end{figure}

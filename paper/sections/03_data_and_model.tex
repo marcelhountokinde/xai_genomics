@@ -10,17 +10,21 @@
 % DECISIONS 1, 4, 4.1, 6, 6.1
 We studied 15 eukaryotes: eight animals (human, mouse, chicken, zebrafish, \textit{Ciona}, \textit{Drosophila},
 honeybee and \textit{Nematostella}), five land plants (\textit{Arabidopsis}, tomato, soybean, maize and the moss
-\textit{Physcomitrium}) and two fungi (budding and fission yeast); \cref{tab:species} gives their scientific names. The species were chosen by a fixed rule before any model was trained: a mandatory core, quotas per
-kingdom, high phylogenetic diversity, and, among the subsets that met these constraints, low agreement between
-nucleotide composition and divergence time, so that composition would explain as little of the phylogeny as
-possible.
+\textit{Physcomitrium}) and two fungi (budding and fission yeast); \cref{tab:species} gives their scientific names.
+The species were chosen by a rule fixed before any model was trained: a mandatory core, quotas per kingdom, high
+phylogenetic diversity, and, among the subsets that met these constraints, low agreement between nucleotide
+composition and divergence time, so that composition would explain as little of the phylogeny as possible. The rule
+was adjusted after its first outputs, for structural and coverage reasons (for example, at most two fungi, and
+chicken and maize added to the core), still before any model was trained.
 
 Divergence times were taken from TimeTree \citep{kumar2022timetree}, as the ``adjusted'' times of a species-list export,
 and the divergence between two species was defined as half their tip-to-tip distance in that tree. The 105 species
 pairs take only 13 distinct values, because many lineages split at the same node; for example, every animal is
-equally distant from every plant. Rank statistics therefore keep these ties. One tie is an artefact of the time
-estimates: it groups the protostome--deuterostome split with the earlier split of \textit{Nematostella} from the
-other animals. As a sensitivity analysis, we broke this tie by the known branching order, without changing any date.
+equally distant from every plant. Rank statistics give such tied pairs the same (average) rank. One tie is an
+artefact of the time estimates: it groups the protostome--deuterostome split with the earlier split of
+\textit{Nematostella} from the other animals. As a sensitivity analysis, we broke this tie by the known branching
+order, adding 0.001 million years to the pairs involving \textit{Nematostella}, which changes their rank but not, in
+practice, their date.
 
 \subsection{Corpus of orthologous coding sequences}
 \label{sec:corpus}
@@ -34,7 +38,7 @@ Orthologous genes were grouped with OrthoFinder \citep{emms2019orthofinder}, roo
 kept the gene families present in at least 13 of the 15 species. A species could contribute two or three copies to
 a family only if they arose from a duplication within that species, so that every copy is equally orthologous to
 the genes of the other species; we then kept one copy by the isoform rule above. Families sharing a gene tree with
-cytochrome~\textit{c}, which we reserved for the chimera experiments (\cref{sec:methods}), were removed, as was the
+cytochrome~\textit{c}, which we reserved for the chimera experiments (\cref{sec:chimeras_methods}), were removed, as was the
 family of a second gene held out for future replication. The final corpus has 1,107 families, 15,615 CDS and
 26.95 million nucleotides.
 
@@ -58,14 +62,15 @@ from cytochrome~\textit{c}.
 \subsection{The codon-harmonised arm}
 \label{sec:harmonised}
 % DECISIONS 13
-Closely related species differ mostly in their codon usage. To separate what a model learns from these habits from
+As noted above, closely related species differ mostly at synonymous sites in these genes, that is, in their codon
+usage. To separate what a model learns from these habits from
 what it learns from the encoded proteins, we trained a second set of models on recoded DNA. In the harmonised
 corpus, every codon except the start codon is redrawn uniformly among its synonyms of the standard genetic code,
 with the same rule for every species. The protein is therefore unchanged (we checked this for all 15,615 CDS), but
 the species-specific codon habits are erased. Codons were redrawn at every epoch with a fixed seed, so that the
 model could not memorise one spelling per gene. Recoding collapsed the spread of GC3 across species from
 0.17--0.67 to 0.504--0.512. What remains is fixed by amino-acid composition alone, and it is still ordered like
-the phylogeny, a point we return to with the baselines of \cref{sec:methods}.
+the phylogeny, a point we return to with the baselines of \cref{sec:geometry}.
 
 We chose a uniform redraw over two alternatives: a codon table averaged across species would still carry habits
 (and describe no real species), and a single fixed codon per amino acid would make third positions fully
