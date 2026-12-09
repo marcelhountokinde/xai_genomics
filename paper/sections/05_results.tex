@@ -44,7 +44,8 @@ In the harmonised arm both readouts appear later, together, between 1,000 and 2,
 \subsection{The model uses the reading frame}
 \label{sec:res_causal}
 % DECISIONS 19
-Erasing the frame directions from layer~5 lowers masked-nucleotide accuracy, and more so as more directions are
+We report first the second full run, made with the uniformly random control (\cref{sec:causal}). Erasing the
+frame directions from layer~5 lowers masked-nucleotide accuracy, and more so as more directions are
 erased (\cref{fig:causal}). In the natural arm, on training species, the drop reaches 0.7, 1.1 and 0.6 accuracy
 points at codon positions 1, 2 and 3 after 8 dimensions, 3.1, 3.9 and 1.8 after 32, and 4.5, 4.8 and 2.8 after 128.
 Erasing the same number of uniformly random directions costs at most 0.1--0.2 points at 8 dimensions, 0.4--0.5 at
@@ -73,7 +74,8 @@ targeted erasure there (natural arm, largest random drop 6.2, 7.9 and 5.8 points
 dimensions. At 8 to 64 dimensions the
 targeted drop already exceeded all random drops in every case of the natural arm (36 of 36).
 
-Three further observations qualify this result. First, the erasure is never complete: after 128 dimensions a probe
+Three further observations, which hold for both runs since their targeted erasure is the same, qualify the main
+result. First, the erasure is never complete: after 128 dimensions a probe
 still reads codon position at 0.42--0.46 in the natural arm (floor 0.38) and at 0.58--0.68 in the harmonised arm.
 Second, the later layers partly rebuild what was erased: the frame probe reads 0.72--0.83 at layers 6--8 in the
 natural arm and 0.97--0.99 in the harmonised arm. Third, our predictions were not confirmed: the largest drop is at
