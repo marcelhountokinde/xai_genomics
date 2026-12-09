@@ -10,13 +10,12 @@
 % DECISIONS 1, 4, 4.1, 6, 6.1
 We studied 15 eukaryotes: eight animals (human, mouse, chicken, zebrafish, \textit{Ciona}, \textit{Drosophila},
 honeybee and \textit{Nematostella}), five land plants (\textit{Arabidopsis}, tomato, soybean, maize and the moss
-\todo{genus}) and two fungi (budding and fission yeast) \todo{table of scientific names and RefSeq assemblies in
-the appendix}. The species were chosen by a fixed rule before any model was trained: a mandatory core, quotas per
+\textit{Physcomitrium}) and two fungi (budding and fission yeast); \cref{tab:species} gives their scientific names. The species were chosen by a fixed rule before any model was trained: a mandatory core, quotas per
 kingdom, high phylogenetic diversity, and, among the subsets that met these constraints, low agreement between
 nucleotide composition and divergence time, so that composition would explain as little of the phylogeny as
 possible.
 
-Divergence times were taken from TimeTree \todo{cite TimeTree}, as the ``adjusted'' times of a species-list export,
+Divergence times were taken from TimeTree \citep{kumar2022timetree}, as the ``adjusted'' times of a species-list export,
 and the divergence between two species was defined as half their tip-to-tip distance in that tree. The 105 species
 pairs take only 13 distinct values, because many lineages split at the same node; for example, every animal is
 equally distant from every plant. Rank statistics therefore keep these ties. One tie is an artefact of the time
@@ -26,12 +25,12 @@ other animals. As a sensitivity analysis, we broke this tie by the known branchi
 \subsection{Corpus of orthologous coding sequences}
 \label{sec:corpus}
 % DECISIONS 8, 9, 11
-For each species we took the reference RefSeq annotation \todo{cite RefSeq} and kept one protein-coding sequence
+For each species we took the reference RefSeq annotation \citep{oleary2016refseq} and kept one protein-coding sequence
 (CDS) per gene: nuclear, complete, without annotated exceptions, and translating exactly into its RefSeq protein.
 When a gene had several isoforms, we kept the curated record first, then the longest protein, then the lowest
 accession, a rule that does not depend on the phylogeny we test against.
 
-Orthologous genes were grouped with OrthoFinder \todo{cite OrthoFinder}, rooted with the dated species tree. We
+Orthologous genes were grouped with OrthoFinder \citep{emms2019orthofinder}, rooted with the dated species tree. We
 kept the gene families present in at least 13 of the 15 species. A species could contribute two or three copies to
 a family only if they arose from a duplication within that species, so that every copy is equally orthologous to
 the genes of the other species; we then kept one copy by the isoform rule above. Families sharing a gene tree with
@@ -76,19 +75,19 @@ statistics no real genome has, so differences between the two arms may partly re
 \subsection{Model and training}
 \label{sec:model}
 % DECISIONS 15
-The model is a transformer encoder \todo{cite Vaswani 2017} with 8 layers, width 256, 8 attention heads,
-feed-forward width 1,024, pre-layer normalisation and rotary position encoding \todo{cite RoFormer}, about 6.3
+The model is a transformer encoder \citep{vaswani2017attention} with 8 layers, width 256, 8 attention heads,
+feed-forward width 1,024, pre-layer normalisation and rotary position encoding \citep{su2024roformer}, about 6.3
 million parameters, with one token per nucleotide. Rotary encoding gives the model relative distances only: since
 training windows start at random positions, absolute position carries no information about the reading frame,
 while relative distances allow its period of three to be discovered.
 
-The model was trained by masked nucleotide prediction \todo{cite BERT}, with no species, gene or frame label: 15\%
+The model was trained by masked nucleotide prediction, as in BERT \citep{devlin2019bert}, with no species, gene or frame label: 15\%
 of positions were drawn one by one at random, and of these 80\% were replaced by a mask token, 10\% by a random
 nucleotide and 10\% left unchanged. We masked single positions rather than whole codons because codon-aligned masks
 would reveal the reading frame. Training windows of 512 nucleotides were sampled by drawing a species uniformly,
 then a gene with probability proportional to its length, then a start position uniformly.
 
-We used AdamW \todo{cite AdamW} (learning rate $5 \times 10^{-4}$, 1,000 warm-up steps, cosine decay to 10\%,
+We used AdamW \citep{loshchilov2019adamw} (learning rate $5 \times 10^{-4}$, 1,000 warm-up steps, cosine decay to 10\%,
 batch of 64 windows, weight decay 0.01 on weight matrices) for at most 60 epochs (29,580 steps), keeping the checkpoint with the lowest
 validation loss. These are standard values for small encoders and were not tuned. Each arm was trained with three
 seeds. The six runs used the full 60 epochs, and the best validation losses varied by less than 0.002 across seeds

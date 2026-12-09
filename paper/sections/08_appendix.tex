@@ -1,0 +1,35 @@
+% APPENDIX -- material a careful reader may want, but that would interrupt the main text.
+\appendix
+\section{Species}
+\label{app:species}
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Group & Common name & Species & Role \\
+    \midrule
+    Animals & human        & \textit{Homo sapiens}             & training \\
+            & mouse        & \textit{Mus musculus}             & training \\
+            & chicken      & \textit{Gallus gallus}            & training \\
+            & zebrafish    & \textit{Danio rerio}              & training \\
+            & ciona        & \textit{Ciona intestinalis}       & training \\
+            & drosophila   & \textit{Drosophila melanogaster}  & training \\
+            & honeybee     & \textit{Apis mellifera}           & held out \\
+            & nematostella & \textit{Nematostella vectensis}   & training \\
+    \midrule
+    Plants  & arabidopsis  & \textit{Arabidopsis thaliana}     & training \\
+            & tomato       & \textit{Solanum lycopersicum}     & held out \\
+            & soybean      & \textit{Glycine max}              & training \\
+            & maize        & \textit{Zea mays}                 & training \\
+            & moss         & \textit{Physcomitrium patens}     & training \\
+    \midrule
+    Fungi   & budding yeast & \textit{Saccharomyces cerevisiae}    & held out \\
+            & fission yeast & \textit{Schizosaccharomyces pombe}   & held out \\
+    \bottomrule
+  \end{tabular}
+  \caption{The 15 species. ``Held out'': never seen during training, used to test placement of unseen
+  species. \todo{add the RefSeq assembly accession of each species (data/raw/genomes/assemblies.csv)}}
+  \label{tab:species}
+\end{table}
