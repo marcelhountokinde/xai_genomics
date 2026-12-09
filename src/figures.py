@@ -112,7 +112,7 @@ def fig_kinetics(res: Path, out: Path, png: bool):
         for side in ("left", "bottom"):
             ax.spines[side].set_visible(False)
     axes[0].set_ylabel("training step")
-    headline(fig, "Both readouts appear between 1k and 2k training steps (natural arm)", top=0.86)
+    headline(fig, "The reading frame emerges before the amino acid during training (natural arm)", top=0.86)
     cb = fig.colorbar(im, ax=axes, fraction=0.03, pad=0.02)
     cb.set_label("linear probe accuracy (%)", color=INK)
     cb.outline.set_visible(False)

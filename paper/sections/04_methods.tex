@@ -11,8 +11,9 @@ the six models (two arms, three seeds) and the 221 validation families, which no
 \subsection{Gene representations}
 \label{sec:representations}
 % DECISIONS 16
-Each gene was read whole, in overlapping 512-nucleotide windows (stride 256); each nucleotide kept its state from
-the window in which it lies farthest from an edge, and therefore has the most context. We read the states after
+Each gene was read whole, in windows of 512 nucleotides, each starting 256 nucleotides after the previous one, so
+that consecutive windows overlap by half; each nucleotide kept its state from the window in which it lies farthest
+from an edge, and therefore has the most context. We read the states after
 the embedding (layer~0) and after each of the 8 transformer blocks (layers 1--8). For analyses at the level of
 genes and species, a gene is represented at each layer by the mean of its nucleotide states. At layer~0 every
 nucleotide has the same vector wherever it stands, so this mean is a fixed function of the nucleotide counts: layer~0
@@ -100,10 +101,11 @@ Each model read its own kind of DNA (the harmonised models read chimeras built f
 chimera's mean state at each layer was standardised with the statistics of the validation genes and compared
 with its parents by Euclidean distance. We measured its position on the straight route between the two parents
 ($t$, the projection onto the route: 0 at the first parent, 1 at the second), its detour from that route, whether
-it falls in an ``empty zone'' (farther from any real validation gene than both parents and than 95\% of real genes
-are from their nearest neighbour), and the answer of the animal--plant probe. The shape of each curve $t(f)$ was
-classified by the largest single step as a fraction of the total path: a \emph{switch} above 0.5, a \emph{glide}
-below 0.2. Because layer~0 depends only on letter counts, its curve is the one composition alone draws, and a
+it falls in an ``empty zone'' (the distance to its nearest real validation gene is larger than the same distance for
+each of its parents, and larger than the nearest-neighbour distance of 95\% of real genes), and the answer of the animal--plant probe. We classified the shape of each curve $t(f)$ by
+its largest step between two neighbouring shares, divided by the sum of all its steps in absolute value: a
+\emph{switch} above 0.5 (one step makes most of the journey), a \emph{glide} below 0.2 (the journey is spread
+evenly), and intermediate in between. Because layer~0 depends only on letter counts, its curve is the one composition alone draws, and a
 switch at a deeper layer would count as made by the model only if it is absent at layer~0.
 
 \subsection{Causal test: is the reading frame used?}
@@ -127,8 +129,8 @@ in all three seeds. We also probed the later layers after erasure, to see whethe
 running the test, we predicted the largest drop at codon position~3 in the natural arm and at position~2 in the
 harmonised arm.
 
-The procedure was amended twice, each time after an earlier run had revealed a flaw and before the run it affects;
-both full runs are reported. After a trial on one model, the single probe per round was split into the two probes
+The procedure was amended twice, each time after an earlier run had revealed a flaw and before the run it affects.
+We report both full runs, before and after the second amendment. After a trial on one model, the single probe per round was split into the two probes
 described above, and the dose-response reading replaced a single complete erasure, which the trial never reached. After the first full run,
 we found that the random control, drawn perpendicular to the whole 128-dimensional erased subspace as first
 declared, was not random at large doses: at $k = 128$ every draw was the same complementary subspace. In the rerun

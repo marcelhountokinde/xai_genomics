@@ -727,3 +727,12 @@ When a rule is changed after seeing a result, say so in the entry (post hoc).
   position 1 harmonised).
   This conclusion rests on amendment 2 (post hoc, declared before the rerun); the first run, with the declared
   control, did not meet the rule because that control was degenerate at large doses. Both are reported.
+
+## 21. Corrections found while writing the paper (2026-12-09)
+- Section 17, "over training, both readouts appear between steps 1k and 2k": inexact for the natural arm. From
+  results/analysis/probes_summary.csv (mean over 3 seeds): codon position at layer 8 is 0.44 at 500 steps and 0.91
+  at 1k, so it appears between 500 and 1k; the amino acid at layer 8 is 0.55 at 1k and 0.86 at 2k, so it appears
+  between 1k and 2k. In the harmonised arm both appear between 1k and 2k (codon position 0.51 -> 0.99, amino acid
+  0.30 -> 0.72 at layer 8). Both readouts appear first at the deepest layers and reach shallower layers later
+  (natural codon position at layer 5: 0.59 at 1k, 0.84 at 2k, 0.92 at 4k, 0.98 at 8k). The title of figure 2 was
+  changed accordingly ("The reading frame emerges before the amino acid during training"). No analysis changes.
