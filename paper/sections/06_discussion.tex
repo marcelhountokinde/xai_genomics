@@ -28,7 +28,7 @@ arms, whereas we had predicted the largest drop there in the natural arm, reason
 requires knowing that it is one; we have no tested explanation for this. And erasing the amino-acid directions never
 harmed the model more than random directions, although the amino acid is readable at layer~5: the model may not
 need it at that layer, or may recompute it at layers 6--8, where it is again readable after erasure (0.88--0.99).
-Neither reading can be told apart with our data.
+Our data cannot tell these two readings apart.
 
 \paragraph{The model's sense of species is composition.}
 The species geometry of the model follows the tree, but never better than counting what the proteins are made of.
@@ -49,8 +49,8 @@ $+0.05$. Claims that genomic language models learn phylogenetic or evolutionary 
 compared with composition baselines, including protein-level ones, and with an untrained model of the same
 architecture. Such claims are currently made without these controls: embeddings of a large generative genomic model
 have been reported to separate six taxonomic groups in a two-dimensional projection, with no composition or
-untrained baseline \citep{wu2025generator}; and in an analysis of Evo~2, the subspace found to encode bacterial
-phylogeny was itself predicted at a correlation of about 0.9 by genome-wide nucleotide statistics up to 4-mers,
+untrained baseline \citep{wu2025generator}; and in an analysis of Evo~2, the activations in the subspace found to encode
+bacterial phylogeny were predicted at a correlation of about 0.9 by genome-wide nucleotide statistics up to 4-mers,
 a result its authors used to interpret the subspace rather than as a baseline \citep{pearce2025phylogeny}.
 
 \paragraph{Limitations.}
